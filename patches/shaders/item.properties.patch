@@ -33,7 +33,7 @@
  # Amethyst cluster
  item.10055 = small_amethyst_bud medium_amethyst_bud large_amethyst_bud amethyst_cluster
  
-@@ -142,48 +145,35 @@
+@@ -142,48 +145,38 @@
  # Light gray
  item.10065 = simplylight:illuminant_light_gray_block_on luminax:light_gray_luminax_block
  
@@ -87,7 +87,9 @@
  
 -# Purple
 -item.10077 = simplylight:illuminant_purple_block_on luminax:purple_luminax_block
--
++# Wynn-Photon: bottle of enchanting held in hand glows green like the emerald block (block.10076)
++item.10076 = experience_bottle
+ 
 -# Magenta
 -item.10078 = simplylight:illuminant_magenta_block_on luminax:magenta_luminax_block
 -

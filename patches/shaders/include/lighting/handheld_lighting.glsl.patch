@@ -1,9 +1,55 @@
 --- a/shaders/include/lighting/handheld_lighting.glsl
 +++ b/shaders/include/lighting/handheld_lighting.glsl
-@@ -56,4 +56,38 @@
+@@ -14,6 +14,16 @@
+ uniform int heldBlockLightValue;
+ uniform int heldBlockLightValue2;
+ 
++// Wynn-Photon: held items that glow in hand but aren't light blocks, so they
++// have no light level and neither Photon's uncolored handheld light nor
++// Photonics' traced one sees them: the bottle of enchanting (item.10076),
++// which glows like the emerald block
++#include "/include/lighting/lpv/light_colors.glsl"
++
++vec3 wynn_held_glow_color(int held_item_id) {
++    return held_item_id == 10076 ? light_color[10076 - 10032] : vec3(0.0);
++}
++
+ vec3 get_handheld_light_color(int held_item_id, int held_item_light_value) {
+ #ifdef COLORED_LIGHTS
+     bool is_emitter = 10032 <= held_item_id && held_item_id < 10080;
+@@ -29,8 +39,10 @@
+         return vec3(0.0);
+     }
+ #else
+-    return (blocklight_color * blocklight_scale * rcp(15.0))
+-        * held_item_light_value;
++    return max(
++        (blocklight_color * blocklight_scale * rcp(15.0)) * held_item_light_value,
++        wynn_held_glow_color(held_item_id) // Wynn-Photon
++    );
+ #endif
+ }
+ 
+@@ -56,4 +68,54 @@
      return light_color * falloff;
  }
  
++// Wynn-Photon: with Photonics, the held glowing items above get Photon's
++// untraced handheld light, since Photonics only traces held light blocks
++vec3 get_wynn_held_glow_light(vec3 scene_pos, float ao) {
++    vec3 glow_color = max(
++        wynn_held_glow_color(heldItemId),
++        wynn_held_glow_color(heldItemId2)
++    );
++    if (glow_color == vec3(0.0)) return vec3(0.0);
++
++#ifdef IS_IRIS
++    scene_pos += relativeEyePosition;
++#endif
++
++    return glow_color * get_handheld_light_falloff(scene_pos, ao);
++}
++
 +// Wynn-Photon: player light. The player always lights their surroundings like
 +// a held torch, Diablo style. WYNN_PLAYER_LIGHT_I is the brightness in torches
 +// (0 turns it off); above 1 the light also reaches further. A light the player

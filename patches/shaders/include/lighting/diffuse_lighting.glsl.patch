@@ -91,8 +91,11 @@
  #endif
      }
  
-@@ -351,8 +387,66 @@
+@@ -349,10 +385,69 @@
+ 
+ #ifdef HANDHELD_LIGHTING
          blocklight += sample_photonics_handheld(uv);
++        lighting += get_wynn_held_glow_light(scene_pos, ao); // Wynn-Photon
  #endif
  
 +#ifdef WYNN_PLAYER_LIGHT
@@ -159,7 +162,7 @@
      } else {
          lighting += get_block_lighting(
              scene_pos,
-@@ -381,6 +475,19 @@
+@@ -381,6 +476,19 @@
          * (1.0 - light_levels.y * light_levels.y)
          * (1.0 - 0.7 * darknessFactor);
      lighting += nightVision * night_vision_scale * directional_lighting * ao;
