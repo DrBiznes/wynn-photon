@@ -29,7 +29,7 @@
        "calibrated_sculk_sensor": "#bf70ff",
        "pink_glow": "#9919ff",
 -      "enchanting_table": "#9919ff",
-+      "enchanting_table": "#598cff",
++      "enchanting_table": "#73a6ff",
        "nether_portal": "#9919ff",
        "soul_lights": "#72baff",
 -      "beacon": "#72baff"
@@ -42,7 +42,7 @@
        "calibrated_sculk_sensor": 86,
        "pink_glow": 53,
 -      "enchanting_table": 43,
-+      "enchanting_table": 30,
++      "enchanting_table": 150,
        "nether_portal": 257,
        "soul_lights": 128,
        "beacon": 300
