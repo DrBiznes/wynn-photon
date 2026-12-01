@@ -1,36 +1,29 @@
 --- a/shaders/include/lighting/handheld_lighting.glsl
 +++ b/shaders/include/lighting/handheld_lighting.glsl
-@@ -14,6 +14,16 @@
+@@ -14,7 +14,22 @@
  uniform int heldBlockLightValue;
  uniform int heldBlockLightValue2;
  
 +// Wynn-Photon: held items that glow in hand but aren't light blocks, so they
 +// have no light level and neither Photon's uncolored handheld light nor
 +// Photonics' traced one sees them: the bottle of enchanting (item.10076),
-+// which glows like the emerald block
-+#include "/include/lighting/lpv/light_colors.glsl"
-+
++// in the emerald block's green at a held torch's strength (8)
 +vec3 wynn_held_glow_color(int held_item_id) {
-+    return held_item_id == 10076 ? light_color[10076 - 10032] : vec3(0.0);
++    return held_item_id == 10076
++        ? vec3(0.45, 1.00, 0.35) * 8.0 * WYNN_EMERALD_GLOW_I
++        : vec3(0.0);
 +}
 +
  vec3 get_handheld_light_color(int held_item_id, int held_item_light_value) {
++    // Wynn-Photon: held glowing items keep their own light, not that of the
++    // block they share an ID with
++    vec3 wynn_glow = wynn_held_glow_color(held_item_id);
++    if (wynn_glow != vec3(0.0)) return wynn_glow;
++
  #ifdef COLORED_LIGHTS
      bool is_emitter = 10032 <= held_item_id && held_item_id < 10080;
-@@ -29,8 +39,10 @@
-         return vec3(0.0);
-     }
- #else
--    return (blocklight_color * blocklight_scale * rcp(15.0))
--        * held_item_light_value;
-+    return max(
-+        (blocklight_color * blocklight_scale * rcp(15.0)) * held_item_light_value,
-+        wynn_held_glow_color(held_item_id) // Wynn-Photon
-+    );
- #endif
- }
  
-@@ -56,4 +68,54 @@
+@@ -56,4 +71,54 @@
      return light_color * falloff;
  }
  
