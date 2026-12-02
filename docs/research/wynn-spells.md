@@ -168,6 +168,61 @@ Heal's parts (scaled 160×) is about 80 blocks away, so Heal never appeared in i
 now. And a capture started by something else (an NPC's display entities) swallows a cast made within it and ends 30
 seconds after it started, so cast somewhere with nothing else within 12 blocks.
 
+## Playtest: Warrior and Knight (2026-12-01)
+
+The second capture session, the same way: debug build, Wynntils naming the casts, `custom_model_data` from the
+2026-11-23 pack, which matched live. Every part is an `oak_boat` item display (`item_display: "gui"`, `billboard:
+"fixed"`), and every one is a flipbook (+65536 per tick, a texture per frame) that is gone within half a second.
+
+| Spell | Warrior | Knight | What the capture shows |
+| --- | --- | --- | --- |
+| Bash | rig of 4 models 4248-4251, 8 frames (`d7978eeb`, `1fcd5863`, `ff9f1cbb`, `da950466`, `74a2875f`, `733e3b65`, `b9ec64ee`, `748e409b`) | 4252-4255, 8 frames (`5434be29`, `44bf839f`, `76c03dc0`, `2aa70a7e`, `67585d07`, `b734eb53`, `e4095e66`, `87d22bb8`) | A crescent slash scaled 157× in front of the caster, then a second one 2 blocks further about 0.7 s later, each 9-10 ticks. Warrior's is pale steel blue, Knight's white. |
+| Uppercut | rig of 4 models 34596-34599, 7 frames (`3310d117`, `cca22a44`, `7ec43693`, `4d751634`, `0bb2f1c1`, `f4af15b7`, `08fecad4`) | 34600-34603, 7 frames (`8c441faf`, `4e98d6a2`, `1d510fbc`, `fbb45588`, `07254c7c`, `2f319aa7`, `488138a6`) | A rising slash and a burst of streaks, scaled 61×, 8 ticks. Warrior's is grey with a hint of pink and green, Knight's white. |
+| War Scream | a ring of 9 models 35081-35089, 9 frames (`f385832c`, `9c402298`, `ff105105`, `889bbb0f`, `a93489d5`, `3f98eae3`, `814b454c`, `270b36bd`, `47050696`) | 35090-35098, 9 frames (`5bc3fbfe`, `186d4659`, `043e0cbb`, `59b5b822`, `00e77a23`, `83d8124e`, `b1a970dc`, `608a9500`, `b0ac4a4b`) | A ring of arcs and glyphs about 25 blocks wide around the caster (each part scaled 384×, placed up to 13 blocks out), growing and breaking into rising glyphs, 9-10 ticks. Warrior's is orange and gold, Knight's silver. The arcs are translucent (alpha 63). |
+| Charge | nothing | nothing | No models at all, in either class or with its upgrades: only particles and the dash. Skipped. |
+| Main attack | 1 model 31384, 6 frames (`c6a40d45`, `77040aa0`, `d3a5b24b`, `950e9432`, `6483cc1e`, `2eb79ee6`) | not captured | A small sword swipe (32×32, scaled 16×) at the target, 4-5 ticks per swing. The model has only one texture. Skipped: the user's call, a swipe shouldn't light the ground. |
+
+**Each reskin has its own models.** Unlike Mage's Heal and Meteor sparks, Knight doesn't draw another texture on
+Warrior's models: it has models of its own (Warrior's + 4 for Bash and Uppercut, + 9 for War Scream). Every one of
+these models still names both textures, Warrior's first and Knight's second, and the class picks one; the texture log
+shows Warrior drawing the first and Knight the second. Either way each class has pictures of its own, so each can take
+its own light.
+
+**Not identified:** eight one-tick parts, 29906-29913 (`77ae5b6c`, one texture), at the player's feet, once in an
+automatic capture while Warrior and once inside a Knight Uppercut capture. No cast lines up with them.
+
+**The look.** Warrior's art is pale (Bash, Uppercut) or orange and gold (War Scream); Knight's recolour is white and
+silver throughout, as the pack survey guessed ("red and orange to grey"). All of it is bright: every pixel above 0.35
+lightness glows, and War Scream's orange needs a saturation cut so its dimmer edge pixels don't. Since every part
+appears and vanishes within half a second, all of them get the Teleport treatment: a light that fades out over 0.7 s.
+
+## Playtest: Archer and Hunter (2026-12-02)
+
+The third capture session, the same way: debug build, `custom_model_data` from the 2026-11-23 pack, which matched live.
+Every part is an `oak_boat` item display (`item_display: "gui"`) at full brightness.
+
+| Spell | Archer | Hunter | What the capture shows |
+| --- | --- | --- | --- |
+| Arrow Storm | a ring of 17 models 1594-1610, 14 frames (`0330b9ce`, `c6cd484b`, `705578c0`, `c8a8f5d5`, `4d069cc0`, `07f5a02c`, `59cf5460`, `bfa8f26d`, `ceab895f`, `15560da7`, `38f21273`, `975e6c29`, `a298b406`, `ec21acdf`) | the same models, 14 frames (`9c0f28f9`, `cd8e34a5`, `84b76678`, `00f329a6`, `8b46486b`, `2564e7ef`, `57db317f`, `e8714850`, `c691248d`, `606a98ab`, `738b945f`, `844b4c23`, `1e89c20e`, `4327448a`) | Arcs and volleys of arrows in a ring around the caster (`billboard: "fixed"`, scaled 16×), 13-14 ticks. Archer's are green and lime, Hunter's indigo and purple. |
+| Arrow Bomb | 1 model 1578, 9 frames (`8885d1b3`, `00cfa399`, `d0cae7b7`, `dfde6858`, `19d3b4ef`, `60ae2b0e`, `55b431ab`, `06318593`, `d17a2425`) | 1579, 9 frames (`385322f9`, `9786a030`, `18420405`, `a581aec1`, `7d615762`, `ff012c44`, `6199aa02`, `d196e869`, `ebb4e73e`) | A blast at the target, facing the camera (`billboard: "center"`, scaled 144×), 8 ticks. Archer's is orange and cream, Hunter's cyan: not the indigo the pack survey guessed. |
+| Arrow Shield | 12 parts, 3 each of 4 models 1586-1589, one animated texture (`14cf7238`) | 1590-1593 (`f4366019`) | Small arrows circling the caster (each part rides another entity), there 3-4.5 s, until the shield is used up or runs out. Archer's are cream, Hunter's purple. |
+| Escape | 3 models 9562-9564, 6 frames (`b86cb431`, `181e43e6`, `2c211aa5`, `66fd97fd`, `00292d0d`, `3487fe8d`) | 9565-9567, 6 frames (`fea56b42`, `5773243f`, `0645bf08`, `6ed8e667`, `db8e268f`, `0b4909a8`) | Swirls and a mark at the jump, scaled 16-24×, 5-6 ticks. Archer's are pale grey-blue, Hunter's a lavender diamond. |
+| Main attack | nothing | nothing | No models: only the arrows and the damage numbers (`text_display`). |
+
+**Wynntils doesn't name Hunter.** Every Hunter cast was logged as "Archer (base)", so Hunter's captures were told
+apart by their textures. Nothing in the mod depends on that name.
+
+**Models.** Arrow Storm's 17 models are shared, each naming Archer's texture first and Hunter's second, and the class
+picks one, as with Mage's Heal. Arrow Bomb, Arrow Shield and Escape have models of their own for Hunter, as Knight
+does. Every texture is a class's own, so each can take its own light.
+
+**The look.** Arrow Storm and Arrow Shield follow the pack survey's recolour (green and yellow to indigo and purple),
+but Arrow Bomb goes from orange to cyan, and Escape from pale grey to lavender. Hunter's Arrow Storm is dark (half its
+pixels under 0.3 lightness), so its glow cut is on saturation with a low lightness. Every spell but Arrow Shield is
+gone within a second, so all the lights fade out over 0.7 s.
+
+**Skipped**, the user's call: Archer's Escape, and the main attack, which has no models anyway.
+
 ## Survey tooling (debug build)
 
 With a file named `wynn-photon-spell-debug` in the config folder, the mod (`client/SpellDebug.java`):

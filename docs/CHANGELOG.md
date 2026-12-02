@@ -9,6 +9,8 @@ Every version so far patches Photon v1.4.
 - Several spells at once each get their own light: two meteors no longer share one light between them.
 - Spell lights fade out instead of vanishing with the spell.
 - Debug build only, for now: Mage's and Dark Wizard's Teleport, Ice Snake, Heal and main attack glow and light up the ground (cyan for Mage, magenta for Dark Wizard), and so do the Meteor's beam, ring and sparks. Teleport and the main attack have a dimmer light that fades out slowly, so they don't flicker.
+- Debug build only, for now: Warrior's and Knight's Bash, Uppercut and War Scream glow and light up the ground: a pale steel light for Warrior's slashes and a white one for Knight's, orange for Warrior's War Scream and silver for Knight's. They vanish within half a second, so their lights fade out slowly. Charge draws nothing to light, and the main attack, a sword swipe, is left alone.
+- Debug build only, for now: Archer's and Hunter's Arrow Storm, Arrow Bomb and Arrow Shield glow and light up the ground: green for Archer's Arrow Storm and indigo for Hunter's Arrow Storm and Arrow Shield, cream for Archer's Arrow Shield, an orange blast for Archer's Arrow Bomb and a cyan one for Hunter's. Hunter's Escape has a dim lavender light. Archer's Escape and the main attack, which draws no models, are left alone.
 
 **For developers**
 - The spell table is a data file, `wynn_photon/spells.txt`: adding a spell needs no Java. Spells have their own item IDs, 10128-10159, one per look (glow rule and light colour, in `include/misc/wynn_spells.glsl`).

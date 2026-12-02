@@ -80,10 +80,10 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
 - how it moves: still, a rig, a projectile, how long it stays;
 - what should glow and what colour its light should be, or why it is skipped.
 
-The result is the survey table. Mage and Dark Wizard were surveyed live on 2026-12-01 (see "Playtest: Mage and Dark
-Wizard" in [research/wynn-spells.md](research/wynn-spells.md)); `custom_model_data` is from the 2026-11-23 pack, which
-matched live. All of these glow and light in the debug build and looked right in play; their `spells.txt` lines are
-still candidates (`?`) until they are promoted for a release.
+The result is the survey table. Mage and Dark Wizard, then Warrior and Knight, were surveyed live on 2026-12-01, and
+Archer and Hunter on 2026-12-02 (see "Playtest: Mage and Dark Wizard", "Playtest: Warrior and Knight" and "Playtest:
+Archer and Hunter" in [research/wynn-spells.md](research/wynn-spells.md)); `custom_model_data` is from the 2026-11-23
+pack, which matched live. All of these glow and light in the debug build and looked right in play; their `spells.txt` lines are still candidates (`?`) until they are promoted for a release.
 
 | Spell | Class | Art | Motion | Glow | Light | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -95,7 +95,17 @@ still candidates (`?`) until they are promoted for a release.
 | Ice Snake | Mage / Dark Wizard | 80 shards of 9 models (18072-18080 / 18081-18089), `d4507c03` / `0939dd86` | pairs facing the camera, each 0.6 s, stepping forward | ice | cyan / magenta, 1.0 | candidates |
 | Heal | Mage / Dark Wizard | a rune circle 10 blocks wide and rising rings, 19 models scaled 160× (13609-13627 / 13628-13646), a 7-frame flipbook (`210c6694`… / `2eec6036`…) | on the caster, 3.5 s | energy | cyan / magenta, 1.0 | candidates, all frames |
 | Main attack | Mage / Dark Wizard | a beam, 1 model stretched along the shot (32167 / 32168), `51f5b598` / `03586bff` | a blink | energy | cyan / magenta, 0.4, fading over 0.7 s | candidates, kinds 7 and 8 |
-| The other 16 | | twin groups sorted by class in the research doc | | | | survey |
+| Bash | Warrior / Knight | crescent slashes, a rig of 4 models (4248-4251 / 4252-4255), an 8-frame flipbook (`d7978eeb`… / `5434be29`…) | two slashes 0.7 s apart, 0.5 s each | the bright slash | pale steel / white, 0.6, fading over 0.7 s | candidates, kinds 9 and 10, all frames |
+| Uppercut | Warrior / Knight | a rising slash and streaks, a rig of 4 models (34596-34599 / 34600-34603), a 7-frame flipbook (`3310d117`… / `8c441faf`…) | 8 ticks | the bright slash | pale steel / white, 0.6, fading over 0.7 s | candidates, kinds 9 and 10, all frames |
+| War Scream | Warrior / Knight | a ring of arcs and glyphs 25 blocks wide, 9 models scaled 384× (35081-35089 / 35090-35098), a 9-frame flipbook (`f385832c`… / `5bc3fbfe`…) | on the caster, 0.5 s, sometimes twice | arcs and glyphs | orange / silver, 1.0, fading over 0.7 s | candidates, kinds 11 and 12, all frames |
+| Charge | Warrior / Knight | no models, particles only | | | | skip |
+| Main attack | Warrior / Knight | a sword swipe, 1 model (31384), a 6-frame flipbook, one texture (`c6a40d45`…); Knight's not captured | 4-5 ticks at the target | | | skip: a swipe shouldn't light the ground |
+| Arrow Storm | Archer / Hunter | a ring of 17 shared models (1594-1610), a 14-frame flipbook (`0330b9ce`… / `9c0f28f9`…) | around the caster, 0.7 s | arcs and arrows | green / indigo, 0.6, fading over 0.7 s | candidates, kinds 13 and 14, all frames |
+| Arrow Bomb | Archer / Hunter | a blast facing the camera, 1 model (1578 / 1579) scaled 144×, a 9-frame flipbook (`8885d1b3`… / `385322f9`…) | at the target, 8 ticks | all of it | orange / cyan, 1.0, fading over 0.7 s | candidates, kinds 16 and 17, all frames |
+| Arrow Shield | Archer / Hunter | 12 small arrows, 3 each of 4 models (1586-1589 / 1590-1593), an animated texture (`14cf7238` / `f4366019`) | circling the caster, 3-4.5 s | the light arrows | cream / indigo, 0.5, fading over 0.7 s | candidates, kinds 15 and 14 |
+| Escape | Archer / Hunter | 3 models (9562-9564 / 9565-9567), a 6-frame flipbook (`b86cb431`… / `fea56b42`…) | at the jump, 6 ticks | Hunter's lavender | Hunter: lavender, 0.4, fading over 0.7 s | Hunter: candidate, kind 18. Archer: skip (the user's call) |
+| Main attack | Archer / Hunter | no models, only arrows and damage numbers | | | | skip |
+| The other 8 | | twin groups sorted by class in the research doc | | | | survey |
 
 ## Implementation
 
@@ -164,7 +174,7 @@ README and the mod's description change at the first release that ships spell li
    reserved ID range, several casts at once. The pack survey and Mage candidates.
 2. **Survey the 20 base spells**, base class and reskin, in one or two playtest sessions. Fill the survey table.
    Decide per spell: glow, light, or skip. Mage and Dark Wizard done (2026-12-01), with the main attack; Warrior and
-   Knight next, then Archer, Assassin and Shaman.
+   Knight done (2026-12-01); Archer, Assassin and Shaman next.
 3. **Decide where it lives** (done, 2026-12-01): Wynn-Photon, nothing upstream. The rules are changed.
 4. **Implement the model spells** class by class, each checked in the dev client and then on live. Several casts at
    once and fading go in here.
