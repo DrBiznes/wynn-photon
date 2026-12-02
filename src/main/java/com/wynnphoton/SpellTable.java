@@ -16,9 +16,9 @@ import java.util.Map;
 public final class SpellTable {
 	public static final String RESOURCE = "wynn_photon/spells.txt";
 
-	/** The spell kinds' item IDs; keep in step with {@code wynn_spell_first} and {@code wynn_spell_kinds}. */
+	/** The spell kinds' item IDs; keep in step with {@code wynn_spell_first} and {@code wynn_spell_ids}. */
 	public static final int FIRST_ID = 10128;
-	public static final int LAST_ID = 10159;
+	public static final int LAST_ID = 10191;
 
 	/** One entry: the kind's item ID, and its comment (the spell's name), for the debug log. */
 	public record Entry(int id, String name, boolean candidate) {

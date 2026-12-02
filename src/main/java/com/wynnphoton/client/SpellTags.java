@@ -49,6 +49,13 @@ public final class SpellTags {
 	 */
 	static final boolean DEBUG = Files.exists(
 			FabricLoader.getInstance().getConfigDir().resolve("wynn-photon-spell-debug"));
+	/**
+	 * Testing: with a file named {@code wynn-photon-spell-candidates} in the config folder, the spell table's candidates
+	 * glow and light as in the debug build, without its logging and captures, so spells can be judged, and timed, as
+	 * players will see them. The debug file implies it.
+	 */
+	static final boolean CANDIDATES = DEBUG || Files.exists(
+			FabricLoader.getInstance().getConfigDir().resolve("wynn-photon-spell-candidates"));
 	private static final float DEBUG_RANGE = 32;
 	private static final Set<Identifier> DEBUG_SEEN = new HashSet<>();
 
@@ -84,9 +91,10 @@ public final class SpellTags {
 
 	private static SpellTable loadTable() {
 		try {
-			SpellTable table = SpellTable.loadFromClasspath(DEBUG);
+			SpellTable table = SpellTable.loadFromClasspath(CANDIDATES);
 			LOGGER.info("Spell table: {} named and {} hashed spell textures{}", table.sprites().size(),
-					table.pixels().size(), DEBUG ? ", with candidates (spell debug is on)" : "");
+					table.pixels().size(), DEBUG ? ", with candidates (spell debug is on)"
+						: CANDIDATES ? ", with candidates (no debug logging)" : "");
 			return table;
 		} catch (IOException e) {
 			LOGGER.warn("Could not read the spell table; spell models won't glow: {}", e.getMessage());

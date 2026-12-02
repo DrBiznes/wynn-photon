@@ -12,7 +12,7 @@
 #   ? <item ID> ...                             a candidate: only used with the spell debug file
 #                                               (config/wynn-photon-spell-debug), for a playtest to confirm
 #
-# Item IDs are 10128-10159; the kind is the ID minus 10128. The comment is the spell, for the debug log, and the texture
+# Item IDs are 10128-10191; the kind is the ID minus 10128. The comment is the spell, for the debug log, and the texture
 # name it had in the server pack the hash was taken from (Wynncraft's 2026-11-21 pack unless it says otherwise).
 
 # Kind 0: Meteor's named model, orange fire. In the pack, but not drawn for Mage on live
@@ -76,8 +76,8 @@
 # Heal or Teleport? Beams, crosses and a streak
 # The main attack (playtest 2026-12-01): a beam, one model stretched along the shot (Mage 32167, Dark Wizard 32168 in the
 # 2026-11-23 pack), there and gone in a blink like Teleport, so it shares Teleport's dim, slowly fading light
-? 10135 pixels 51f5b598  Mage main attack beam (item/w-149307511030795652)
-? 10136 pixels 03586bff  Dark Wizard main attack beam (item/w5890375669862315721)
+? 10160 pixels 51f5b598  Mage main attack beam (item/w-149307511030795652)
+? 10161 pixels 03586bff  Dark Wizard main attack beam (item/w5890375669862315721)
 ? 10132 pixels 664be6c8  Mage Heal? cross (item/w-4588004333971226406) [32175-32176]
 ? 10133 pixels 06a944b5  Dark Wizard Heal? cross (item/w5053259520052321990) [32175-32176]
 # Ice Snake (playtest 2026-12-01): pairs of ice shards facing the camera, each pair gone after 0.6 s, nine models (Mage

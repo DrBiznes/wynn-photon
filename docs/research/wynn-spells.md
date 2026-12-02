@@ -46,7 +46,7 @@ cached on 2026-11-21 (`PRODUCTION_aeac8911…`), the newest one, which includes 
    set the item ID at its head, and Iris copies it into the item node when `submitItem` is called (`MixinItemSubmit`).
    The mixin runs just before that call: if one of the layer's quads uses a texture in the spell table
    (`src/main/resources/wynn_photon/spells.txt`: by name, or by a hash of its pixels), it sets that spell kind's ID
-   (10128-10159) instead. Matching sprite names
+   (10128-10191) instead. Matching sprite names
    is exact and survives `custom_model_data` renumbering. Iris is reached by reflection, so the mod still runs
    without it. This is the same spot where WynnIris looks at a layer's sprites for its skybox signal.
 2. **Glow** (`material.glsl`, masks 128-159). `get_material_mask` keeps a spell's item ID on any entity. Each spell
@@ -54,10 +54,12 @@ cached on 2026-11-21 (`PRODUCTION_aeac8911…`), the newest one, which includes 
    `wynn_spells.glsl`). For the named meteors the rock's saturation is at most 0.19, the fire's and cracks' at least
    0.31, so the cut is at 0.22-0.30.
 3. **Light** (`include/misc/wynn_spells.glsl`). The entity vertex shaders add every spell vertex's position to
-   `wynn_spell_img`, a 128×1 `r32i` image Iris clears every frame (`imageAtomicAdd`, in 1/16 blocks): 16 slots of 8
-   texels, the slot picked by a hash of the spell kind and the vertex's 8-block world cell, so casts apart get their
-   own light. Deferred shading takes each slot's average as a point light, with the player light's falloff, after
-   merging slots of one kind less than 6 blocks apart (one spell across a cell edge). It works with and without
+   `wynn_spell_img`, a 256×1 `r32i` image Iris clears every frame (`imageAtomicAdd`, in 1/16 blocks): up to 32 slots
+   of 8 texels (16 by default), the slot picked by a hash of the spell kind and the vertex's 8-block world cell, so
+   casts apart get their own light. Only spells within `WYNN_SPELL_RANGE` of the camera count. A fade pass once a
+   frame takes each slot's average as a point light and merges slots of one kind less than 6 blocks apart (one spell
+   across a cell edge) into a list of lights, which deferred shading draws with the player light's falloff, cut off
+   where it gets faint. It works with and without
    Photonics, because it is added next to the player light in both paths. It casts no shadows.
 
 `WYNN_SPELL_LIGHT_I` (Wynn-Photon page, "Spell Lights (Experimental)") scales both; 0 turns them off.
@@ -327,15 +329,30 @@ With a file named `wynn-photon-spell-debug` in the config folder, the mod (`clie
 
 - logs every spell cast, read from the action bar, and with Wynntils the class, whether it is the reskin and the
   ability-tree nodes (see "Capture tooling" below; without Wynntils, captures still start and are named);
-- **captures** what follows: every display entity and armor stand within 24 blocks, when it appears (its full data:
-  item and `custom_model_data`, transformation, interpolation and teleport times), changes and goes, and the textures
-  drawn on item models meanwhile, with their pixel hashes and spell table entries. A capture starts on a cast, or when
-  a display entity appears within 12 blocks, and ends 3 seconds after the last change;
+- **captures** what follows: every display entity and armor stand within 24 blocks that appeared at most 1 second
+  before the capture started, when it appears (its full data: item and `custom_model_data`, transformation,
+  interpolation and teleport times), changes and goes, and the textures drawn on item models meanwhile, with their
+  pixel hashes and spell table entries. A capture starts on a cast, or when a display entity appears within 12
+  blocks, and ends 3 seconds after the last change, or after 30 seconds;
 - writes each capture as a datapack function, `wynn_spell_capture:c<n>/start`, which replays it tick by tick where it
   is run, for the dev client and the screenshot tests;
 - uses the spell table's candidates.
 
-Everything goes to `wynn-photon-spells/` in the game folder (`spells-<time>.log` and `datapack/`).
+Everything goes to `wynn-photon-spells/` in the game folder (`spells-<time>.log` and `datapack/`). The per-entity
+lines (`new`, `change`, `move`, `gone`) go to that log only; casts, capture starts and ends and textures go to the game
+log too. The log is flushed once a second and at the end of each capture.
+
+**Lag in busy places (fixed 2026-12-02).** The first live test of the ability-tree tooling, a Warrior cast in a town,
+lagged the game badly: the capture tracked every display entity within 24 blocks, the town's animated props and NPC
+rigs included, and wrote 2,000 to 4,400 lines a second to the game log and its console, and to the spell log flushed
+line by line, all on the render thread (59 MB in two minutes). Captures now leave out entities that were there before
+the cast, keep the per-entity lines out of the game log and flush once a second. Spell parts spawn with the cast, so
+nothing of them is lost. The debug build is still for playtests, not for judging frame rates.
+
+**Candidates without the debug build.** A file named `wynn-photon-spell-candidates` in the config folder (and no
+`wynn-photon-spell-debug`) makes the candidates glow and light without any logging or captures
+(`SpellTags.CANDIDATES`), to judge spells and their cost as players will see them. Rename the debug file aside (for
+example to `wynn-photon-spell-debug.off`) rather than deleting it, to switch back.
 
 ## Capture tooling (2026-12-02)
 

@@ -1,0 +1,19 @@
+# The spell lights' worst case, for `gradlew lightTest -Pcases=testworld/spell_stress_test.txt -Pframes=300`
+# (see "The spell lights' cost" in docs/DEVELOPMENT.md). The hidden option WYNN_SPELL_STRESS_TEST fills every spell
+# light slot with a light around the camera, two of them rings, so every pixel in view is within reach of nearly all
+# of them. frames.csv then gives the cost of 8, 16 and 32 lights over spell lights off and on with no spells.
+
+spot open_ground   6.5 -60 50.5   0 40
+
+time midnight 18000
+
+set lights_off  WYNN_SPELL_LIGHTS=false
+set lights_on
+set stress8     WYNN_SPELL_STRESS_TEST=1 WYNN_SPELL_MAX_LIGHTS=8
+set stress16    WYNN_SPELL_STRESS_TEST=1 WYNN_SPELL_MAX_LIGHTS=16
+set stress32    WYNN_SPELL_STRESS_TEST=1 WYNN_SPELL_MAX_LIGHTS=32
+set lights_on2
+
+compare lights_off lights_on  Spell lights on with no spells, relative to off
+compare lights_on lights_on2  Measurement noise: the same options shot twice
+compare lights_on stress16    16 lights around the camera, relative to none

@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/shaders/program/wynn_spell_fade.csh
-@@ -1,0 +1,29 @@
+@@ -1,0 +1,35 @@
 +/*
 +--------------------------------------------------------------------------------
 +
@@ -8,15 +8,16 @@
 +
 +  program/wynn_spell_fade.csh:
 +  Keep each spell light slot's light across frames, so a spell's light fades
-+  out instead of vanishing with its parts (see /include/misc/wynn_spells.glsl).
-+  Runs before deferred shading, which reads the result
++  out instead of vanishing with its parts, and merge the slots into the list
++  of lights (see /include/misc/wynn_spells.glsl). Runs before deferred
++  shading, which reads the list
 +
 +--------------------------------------------------------------------------------
 +*/
 +
 +#include "/include/global.glsl"
 +
-+layout(local_size_x = 16) in;
++layout(local_size_x = 32) in; // wynn_spell_max_slots
 +
 +const ivec3 workGroups = ivec3(1, 1, 1);
 +
@@ -29,4 +30,9 @@
 +void main() {
 +    int slot = int(gl_LocalInvocationID.x);
 +    if (slot < wynn_spell_slots) wynn_spell_fade(slot);
++
++    // Then one invocation merges every slot into the list of lights
++    memoryBarrierShared();
++    barrier();
++    if (slot == 0) wynn_spell_gather();
 +}

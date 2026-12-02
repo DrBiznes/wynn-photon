@@ -61,17 +61,27 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
   `custom_model_data`, transformation, interpolation and teleport times), changes and goes. Each capture is also
   written as a replayable datapack function, for the dev client and the screenshot tests.
 - **Candidates.** The spell table's `?` lines, parts the pack survey found but nobody has seen cast, glow in the debug
-  build only.
+  build only, or with the `wynn-photon-spell-candidates` file, which uses them without any logging or captures (for
+  judging spells and frame rates as players will see them).
+- **Capture tooling** (2026-12-02, for the ability tree; see "Capture tooling" in
+  [research/wynn-spells.md](research/wynn-spells.md)). Captures name themselves from the action bar's cast message
+  and log the ability tree's unlocked nodes from Wynntils. `tools/spell-survey/survey.py` turns a log into draft
+  survey rows (`report`), prints a flipbook's `spells.txt` lines (`frames`), lists the models around a part that may
+  be its variants (`variants`), and builds the **ability-tree tracker** (`tree`): an HTML page with every class's tree
+  from Wynncraft's API, each node coloured by whether a capture covers it, and a list of what's left.
 
 **A playtest session** goes like this:
 
 1. Install the debug build, create an empty file named `wynn-photon-spell-debug` in the instance's `config` folder,
-   and keep Wynntils on (it names the casts). Stand somewhere quiet at night, away from mobs and NPCs (their display
-   entities start captures too).
+   and keep Wynntils on (it adds the class and the ability tree). Open the ability tree once per character, and again
+   after changing it, so Wynntils has the current nodes. Stand somewhere quiet at night, away from mobs and NPCs
+   (their display entities start captures too).
 2. For each class, cast its four spells, at least 5 seconds apart (a capture ends 3 seconds after the last change), as
-   the base class and then the reskin.
+   the base class and then the reskin. For the ability tree, cast each variant the same way with its node unlocked.
 3. Send `wynn-photon-spells/` from the instance folder (the log and the replay datapack), with anything that looked
-   odd. Note which Mage candidates glowed and whether they looked right.
+   odd. Then `survey.py report` drafts the table rows, and `survey.py tree` updates the tracker page.
+4. To judge the result, or the frame rate, switch the debug file for `wynn-photon-spell-candidates`: the debug build's
+   logging costs frames of its own, a lot of them in busy places.
 
 **The analysis** for each spell, in [research/wynn-spells.md](research/wynn-spells.md):
 
@@ -130,9 +140,11 @@ Changes to the prototype before more spells go in:
 - **Move the spell table to a data file** (done): `src/main/resources/wynn_photon/spells.txt`, texture names and pixel
   hashes → spell kind. The shader keeps one table of kinds (glow cut, glow strength, light colour and strength) in
   `include/misc/wynn_spells.glsl`.
-- **Reserve an ID range for spells** (done): 10128-10159, 32 spell kinds. The gbuffer stores the material mask in 8
-  bits, so masks up to 255 survive; nothing else in Photon reads masks above 127 on entities.
-- **Several casts at once** (done): 16 light slots, picked by spell kind and 8-block world cell; same-kind slots less
+- **Reserve an ID range for spells** (done): 10128-10159, 32 spell kinds, widened to 10128-10191, 64 kinds, on
+  2026-12-02, when the base spells had taken all 32. The gbuffer stores the material mask in 8 bits, so masks up to
+  255 survive; nothing else in Photon reads masks above 127 on entities. `wynn_spell_ids` is the range,
+  `wynn_spell_kinds` the kinds defined so far (34); the per-kind arrays have `wynn_spell_kinds` entries.
+- **Several casts at once** (done): 16 light slots (8 to 32, `WYNN_SPELL_MAX_LIGHTS`), picked by spell kind and 8-block world cell; same-kind slots less
   than 6 blocks apart merge back into one light, so a spell across a cell edge isn't lit twice. Slots are exclusive
   (2026-12-02): a light claims its hashed slot with a key for its kind and cell, or the next free one, so two lights
   never add up in one slot (Aura and the Totem ring, centred on the same spot, used to).
@@ -145,6 +157,47 @@ Changes to the prototype before more spells go in:
 - **Flipbook parts.** Some parts animate by model, not texture: every tick the server adds 65536 to their
   `custom_model_data`, which picks a model with the next frame's texture (Heal, the Meteor's sparks, Mage's Meteor
   ring). Every frame's pixel hash needs its own line in the spell table, or the light lasts one tick.
+
+### Settings and cost (decided 2026-12-02)
+
+Decided before the ability tree multiplies the spells. The target is 10 players casting at once (grinding parties,
+world events, raids), on the default settings.
+
+The options, on their own page, "Spells (Experimental)", linked from the Wynn-Photon page. All are compile-time
+options, so whatever is off costs nothing:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `WYNN_SPELLS` | on | Everything: off, no spell glows or lights |
+| `WYNN_SPELL_LIGHTS` | on | The lights; off, spells only glow, which costs next to nothing, and the fade pass doesn't run |
+| `WYNN_SPELL_LIGHT_I` | 1.00 | Strength of glow and light; 0 turns both off |
+| `WYNN_SPELL_MAIN_ATTACKS` | on | Main attack lights (Mage's beam, Shaman's line); off, they still glow |
+| `WYNN_SPELL_MAGE` … `_SHAMAN` | on | Each class's lights, reskin included; off, its spells still glow |
+| `WYNN_SPELL_RANGE` | 48 | Blocks from the camera within which spells give light; they fade out over the last 8 |
+| `WYNN_SPELL_MAX_LIGHTS` | 16 | Light slots: 8, 16, 24 or 32 |
+
+Per-class and main attack switches turn off lights only, not glow: the glow is cheap and is what makes a spell read as
+magic; the light is what can be too much while grinding. A kind belongs to one class (`wynn_spell_class`), so a kind
+two classes share (17: Hunter's Arrow Bomb and Skyseer's Uproot) follows one switch; give shared looks their own kinds
+when that matters. A main attack needs a kind of its own for its switch, which is why Mage's beam (32, 33) was split
+from Teleport (7, 8).
+
+Where the cost is, and what bounds it:
+
+- **Entity vertices**: every vertex of a lit spell model claims a slot and does five atomic adds. Spells outside
+  `WYNN_SPELL_RANGE` skip all of it, so a crowd beyond it costs nothing, and the slots go to the spells near the
+  camera. Not done: counting one vertex per face (4x fewer atomics) breaks ring lights, which need every corner.
+- **The fade pass**, once a frame: fades the slots, drops ring corners' stale slots and merges same-kind slots into
+  one list of lights (`wynn_spell_light_img`). Deferred shading used to redo the merging for every pixel, up to 16 x
+  16 x 2 distance tests each.
+- **Deferred shading**: every pixel loops over the list. A light reaches 16 of its scaled distances
+  (`wynn_spell_reach`: 16 blocks for a strength-1 light, about 20 for the Meteor's 1.5), and is cut smoothly to
+  nothing there, so a pixel out of reach pays one distance test for it.
+- **Full slots**: with every slot taken, a new light is left out; the range keeps the slots for spells near the
+  camera. Not done: preferring the nearest spells when the slots are full.
+
+The worst case is measured with `testworld/spell_stress_test.txt` (see "The spell lights' cost" in
+[DEVELOPMENT.md](DEVELOPMENT.md)).
 
 ### Particles
 
@@ -190,13 +243,16 @@ README and the mod's description change at the first release that ships spell li
 2. **Survey the 20 base spells**, base class and reskin, in one or two playtest sessions. Fill the survey table.
    Decide per spell: glow, light, or skip. Mage and Dark Wizard done (2026-12-01), with the main attack; Warrior and
    Knight done (2026-12-01); Archer, Assassin and Shaman done (2026-12-02). **Done**: all 20 base spells and the main
-   attacks are surveyed, each with its decision. All 32 kinds (0-31) are taken.
+   attacks are surveyed, each with its decision. All 32 kinds (0-31) were taken; the range is now 64 (see "Reserve an
+   ID range").
 3. **Decide where it lives** (done, 2026-12-01): Wynn-Photon, nothing upstream. The rules are changed.
 4. **Implement the model spells** class by class, each checked in the dev client and then on live. Several casts at
    once and fading go in here.
-5. **First product release:** the base four spells of each class that make sense, with a "Spell Lights" toggle and
-   strength on the Wynn-Photon page.
-6. **Later: every spell.** Ability-tree nodes, archetypes, and new reskins as Wynncraft adds them. The pixel hashes
+5. **First product release:** the base four spells of each class that make sense, with the "Spells (Experimental)"
+   page (see "Settings and cost"; done 2026-12-02).
+6. **Later: every spell.** Ability-tree nodes, archetypes, and new reskins as Wynncraft adds them. The capture
+   tooling and the tracker page (`survey.py tree`) are ready for it (2026-12-02); the tracker shows which nodes are
+   still to capture. The pixel hashes
    need checking after each server pack update.
 
 ## Open questions

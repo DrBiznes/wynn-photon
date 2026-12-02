@@ -60,7 +60,7 @@
 +    lighting += get_wynn_player_light(scene_pos, ao); // Wynn-Photon
 +#endif
 +
-+#ifdef WYNN_SPELL_LIGHTS
++#ifdef WYNN_SPELL_LIGHT_PASS
 +    lighting += get_wynn_spell_light(scene_pos, ao); // Wynn-Photon
 +#endif
 +
@@ -114,7 +114,7 @@
 +        lighting += get_wynn_player_light(scene_pos, ao);
 +#endif
 +
-+#ifdef WYNN_SPELL_LIGHTS
++#ifdef WYNN_SPELL_LIGHT_PASS
 +        // Wynn-Photon: spell lights, untraced like the player light
 +        lighting += get_wynn_spell_light(scene_pos, ao);
 +#endif

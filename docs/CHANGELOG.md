@@ -8,6 +8,7 @@ Every version so far patches Photon v1.4.
 - Spell lights (experimental): Mage's Meteor glows, only on its fire and cracks, and lights up the ground around it, orange for Mage and magenta for Dark Wizard, with or without Photonics. Spells are recognised by their pictures, so they keep working when Wynncraft renames its textures. The Wynn-Photon mod tells the shader which models are spells, so it needs the mod. "Spell Lights (Experimental)" on the Wynn-Photon page sets the strength; 0 turns it off. See `docs/research/wynn-spells.md`.
 - Several spells at once each get their own light: two meteors no longer share one light between them.
 - Spell lights fade out instead of vanishing with the spell.
+- A "Spells (Experimental)" page under the Wynn-Photon page: switch spell effects or only their lights off, set their strength, switch main attack lights and each class's lights off (they still glow), and limit how far away spells give light (Spell Light Range, 48 blocks) and how many lights shine at once (Max Spell Lights, 16). Spells further away fade out instead of blinking off.
 - Debug build only, for now: Mage's and Dark Wizard's Teleport, Ice Snake, Heal and main attack glow and light up the ground (cyan for Mage, magenta for Dark Wizard), and so do the Meteor's beam, ring and sparks. Teleport and the main attack have a dimmer light that fades out slowly, so they don't flicker.
 - Debug build only, for now: Warrior's and Knight's Bash, Uppercut and War Scream glow and light up the ground: a pale steel light for Warrior's slashes and a white one for Knight's, orange for Warrior's War Scream and silver for Knight's. They vanish within half a second, so their lights fade out slowly. Charge draws nothing to light, and the main attack, a sword swipe, is left alone.
 - Debug build only, for now: Archer's and Hunter's Arrow Storm, Arrow Bomb and Arrow Shield glow and light up the ground: green for Archer's Arrow Storm and indigo for Hunter's Arrow Storm and Arrow Shield, cream for Archer's Arrow Shield, an orange blast for Archer's Arrow Bomb and a cyan one for Hunter's. Hunter's Escape has a dim lavender light. Archer's Escape and the main attack, which draws no models, are left alone.
@@ -17,10 +18,18 @@ Every version so far patches Photon v1.4.
 **Fixed**
 - Debug build only: Assassin's and Ninja's Spin Attack no longer glow Mage orange and Dark Wizard magenta. The pack survey had guessed their texture was a Mage beam.
 
+**Changed**
+- Spell lights cost less: the lights are merged once a frame instead of for every pixel, and a light no longer reaches every pixel on screen, only those near it.
+- Debug build only: Mage's main attack beam has a kind of its own, apart from Teleport, so it can be switched off with the other main attacks.
+
 **For developers**
-- The spell table is a data file, `wynn_photon/spells.txt`: adding a spell needs no Java. Spells have their own item IDs, 10128-10159, one per look (glow rule and light colour, in `include/misc/wynn_spells.glsl`).
+- The spell table is a data file, `wynn_photon/spells.txt`: adding a spell needs no Java. Spells have their own item IDs, 10128-10191 (64 kinds, 34 used), one per look (glow rule and light colour, in `include/misc/wynn_spells.glsl`).
 - The spell debug build (a `wynn-photon-spell-debug` file in the config folder) logs every cast Wynntils sees, captures the display entities that follow, and writes each capture as a replayable datapack function, in `wynn-photon-spells/` in the game folder. It also uses the table's candidates, parts found in the server pack but not yet seen cast. Its texture log now finds parts scaled up many times, like Heal's circle.
 - Spell lights are part of Wynn-Photon, not WynnIris (decided 2026-12-01); `CLAUDE.md` and the scope docs have the exception.
+- Spell capture tooling for the ability tree (debug build): captures name themselves from the action bar's cast message and log the ability tree's unlocked nodes from Wynntils. `tools/spell-survey/survey.py` gained `report` (a capture log into draft survey rows), `frames` (a flipbook's `spells.txt` lines), `variants` (the models around a part) and `tree`, the ability-tree tracker: an HTML page of every class's tree, from Wynncraft's API, coloured by which nodes the captures cover. See "Capture tooling" in `docs/research/wynn-spells.md`.
+- The spell debug build no longer lags in busy places: captures leave out the display entities that were there before the cast, such as a town's animated props, write their per-entity lines to the spell log only, and flush it once a second.
+- A `wynn-photon-spell-candidates` file in the config folder makes the spell table's candidates glow and light without the debug build's logging and captures, to judge spells and frame rates as players will see them.
+- `testworld/spell_stress_test.txt` and the hidden option `WYNN_SPELL_STRESS_TEST` time the spell lights' worst case, every slot lit around the camera (see "The spell lights' cost" in `docs/DEVELOPMENT.md`).
 
 ## 0.10.2
 
