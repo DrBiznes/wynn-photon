@@ -318,8 +318,9 @@ the base-pack scan, the error reports, settings migration, Iris selection and th
 ### 11. Spell lights (experimental, branch `experimental/spell-lights`)
 
 Spells glow and light up the world around them. Mage's Meteor works on live (2026-11-22), for the base class and
-Dark Wizard. Mage and Dark Wizard's four base spells and main attack are surveyed and glow (2026-12-01). Next: the
-other four classes, then much later every spell. It lives in Wynn-Photon, not WynnIris (decided 2026-12-01). The plan is in
+Dark Wizard. All five classes' base spells and main attacks, base class and reskin, are surveyed and glow in the
+debug build (Mage and Warrior 2026-12-01, Archer, Assassin and Shaman 2026-12-02). Next: check them on live, promote the
+candidates and ship the first product, then much later every spell. It lives in Wynn-Photon, not WynnIris (decided 2026-12-01). The plan is in
 [SPELL_LIGHTS_PLAN.md](SPELL_LIGHTS_PLAN.md); the research is in [research/wynn-spells.md](research/wynn-spells.md).
 
 ## Brainstorm

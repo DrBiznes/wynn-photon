@@ -249,3 +249,38 @@
 # Smoke Bomb: a bomb of 3 models thrown at the target, one texture each class, Assassin 30949-30951, Ninja 30955-30957
 ? 10150 pixels 7ed386a5  Assassin Smoke Bomb (item/w1498636826525986879)
 ? 10151 pixels c79ab311  Ninja Smoke Bomb (item/w8038943849835962939)
+
+# Shaman and Skyseer (playtest 2026-12-02, the 2026-11-23 pack). Skyseer has models of its own (Shaman's + 1 for the
+# Totem's ring and arcs, + 9 for Aura, + 4 for the main attack, + 39 for Uproot), and the Aura, main attack and Uproot
+# models each name several textures, and the class picks one. Haul draws no models; the Totem's carved wooden body
+# (33751/33752) is left out, and so is its green landing burst (33755-33763, 13 frames), which both classes draw with
+# the same texture
+# Totem: a ring on the ground 25 blocks wide, Shaman 33716-33717, Skyseer 33720-33721, and arcs rising around the totem
+# (one animated texture), Shaman 33722-33736 (even), Skyseer 33723-33737 (odd), there for the totem's 8.5 s. The ring
+# lights its edge (a ring light, kinds 29 and 30), the arcs only glow (kind 24, both classes), and the middle is left
+# to Aura and Uproot (the user's call)
+? 10157 pixels 7b8aec28  Shaman Totem ring (item/w-2353597207676202263)
+? 10158 pixels c6b86681  Skyseer Totem ring (item/w-1127107170803695582)
+? 10152 pixels e994a036  Shaman Totem arcs, glow only (item/w3055463582689440975)
+? 10152 pixels 194377cc  Skyseer Totem arcs, glow only (item/w-8721935268895929498)
+# Uproot: a burst of 39 parts at the target, Shaman 34614-34652, Skyseer 34653-34691, 5 frames (the path on the way
+# there is particles). Shaman's has a kind of its own (Aura's green, but a point light), Skyseer's shares Hunter's
+# Arrow Bomb cyan
+? 10159 pixels 8b58907a  Shaman Uproot, frame 1 (item/w-7640741498025003708)
+? 10159 pixels 4d6972ee  Shaman Uproot, frame 2 (item/w2521343106741303943)
+? 10159 pixels 4d51f1d9  Shaman Uproot, frame 3 (item/w-7317247257759311195)
+? 10159 pixels 727ab3f7  Shaman Uproot, frame 4 (item/w1434108260410935765)
+? 10159 pixels 67407d62  Shaman Uproot, frame 5 (item/w-2315635001577593031)
+? 10145 pixels b5785d82  Skyseer Uproot, frame 1 (item/w-4885456478800833983)
+? 10145 pixels 0a9a1001  Skyseer Uproot, frame 2 (item/w-3739976103755844326)
+? 10145 pixels fad34404  Skyseer Uproot, frame 3 (item/w1064148653694152775)
+? 10145 pixels 5d0298a2  Skyseer Uproot, frame 4 (item/w1037849292380154302)
+? 10145 pixels 3a0ea6fa  Skyseer Uproot, frame 5 (item/w3152635832912649807)
+# Aura: 15 pellets a cast (3 stretched parts each) flying out from the totem together, Shaman 1835-1837, Skyseer
+# 1844-1846, from 1.7 to 16 blocks in 1.3 s. A ring light that grows with them. The models name two more colours
+# (1838 lavender, 1841 red), not seen cast
+? 10153 pixels 6652f6e1  Shaman Aura (item/w3821333866154583221)
+? 10154 pixels 5cee76a5  Skyseer Aura (item/w-194120774618698895)
+# Main attack: a thin line a hit, Shaman 28886-28889, Skyseer 28890-28893, about 1 s
+? 10155 pixels abb2a7fe  Shaman main attack (item/w5991923234152479255)
+? 10156 pixels 32d01007  Skyseer main attack (item/w-1963159380455911548)

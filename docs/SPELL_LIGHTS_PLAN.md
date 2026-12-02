@@ -81,8 +81,8 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
 - what should glow and what colour its light should be, or why it is skipped.
 
 The result is the survey table. Mage and Dark Wizard, then Warrior and Knight, were surveyed live on 2026-12-01, and
-Archer and Hunter, then Assassin and Ninja, on 2026-12-02 (see "Playtest: Mage and Dark Wizard", "Playtest: Warrior
-and Knight", "Playtest: Archer and Hunter" and "Playtest: Assassin and Ninja" in [research/wynn-spells.md](research/wynn-spells.md)); `custom_model_data` is from the 2026-11-23
+Archer and Hunter, Assassin and Ninja, then Shaman and Skyseer, on 2026-12-02 (see the "Playtest: ..." sections in
+[research/wynn-spells.md](research/wynn-spells.md)); `custom_model_data` is from the 2026-11-23
 pack, which matched live. All of these glow and light in the debug build and looked right in play; their `spells.txt` lines are still candidates (`?`) until they are promoted for a release.
 
 | Spell | Class | Art | Motion | Glow | Light | Status |
@@ -110,7 +110,12 @@ pack, which matched live. All of these glow and light in the debug build and loo
 | Smoke Bomb | Assassin / Ninja | a bomb of 3 models (30949-30951 / 30955-30957), one texture each (`7ed386a5` / `c79ab311`) | thrown at the target, a few seconds | its bands | sage green / gold, 0.4 | being tried out, kinds 22 and 23 |
 | Dash | Assassin / Ninja | no models | | | | skip |
 | Main attack | Assassin / Ninja | small slashes, 1 model (7983 / 7984), an 8-frame flipbook (`7e00a1fd`… / `2942f962`…) | 8 ticks at the target | | | skip: a swipe shouldn't light the ground |
-| The other 8 | | twin groups sorted by class in the research doc | | | | survey |
+| Totem | Shaman / Skyseer | a ring on the ground 25 blocks wide (33716-33717 / 33720-33721, `7b8aec28` / `c6b86681`) and arcs rising around the totem (33722-33736 even / 33723-33737 odd, one animated texture each, `e994a036` / `194377cc`) | on the totem, 8.5 s | ring and arcs | the ring: lime / aqua, 1.0, a ring light, a band along the circle and none in the middle; the arcs glow only; Aura and Uproot light the middle (the user's call) | candidates, ring kinds 29 and 30, arcs glow-only kind 24 (both classes) |
+| Totem's body and landing burst | both | the carved wooden totem (33751 / 33752); a green burst, 9 models (33755-33763), a 13-frame flipbook shared by both classes (`0e972b81`…) | 10 s; the burst 0.65 s | | | skip: wood; the burst is one texture for both classes |
+| Uproot | Shaman / Skyseer | a burst of 39 parts at the target (34614-34652 / 34653-34691), a 5-frame flipbook, lime sprouts (`8b58907a`…) / teal glyphs (`b5785d82`…) | 5 ticks at the end of the cast; the path there is particles | all of it | green / cyan, 1.0, fading over 0.7 s (Skyseer's shares Hunter's Arrow Bomb kind) | candidates, kinds 31 and 17, all frames |
+| Aura | Shaman / Skyseer | 15 pellets a cast, 3 stretched models each (1835-1837 / 1844-1846), `6652f6e1` / `5cee76a5` | flying out from the totem together, 1.7 to 16 blocks in 1.3 s | all of it | green / warm gold, 1.0, a ring light growing with the pellets, fading over 0.7 s | candidates, kinds 25 and 26 |
+| Haul | Shaman / Skyseer | no models, particles only | | | | skip |
+| Main attack | Shaman / Skyseer | a thin line a hit, 4 models (28886-28889 / 28890-28893), `abb2a7fe` / `32d01007` | about 1 s a hit | the light part of the line | lime / teal, 0.4, fading over 0.7 s | candidates, kinds 27 and 28 |
 
 ## Implementation
 
@@ -128,10 +133,15 @@ Changes to the prototype before more spells go in:
 - **Reserve an ID range for spells** (done): 10128-10159, 32 spell kinds. The gbuffer stores the material mask in 8
   bits, so masks up to 255 survive; nothing else in Photon reads masks above 127 on entities.
 - **Several casts at once** (done): 16 light slots, picked by spell kind and 8-block world cell; same-kind slots less
-  than 6 blocks apart merge back into one light, so a spell across a cell edge isn't lit twice.
+  than 6 blocks apart merge back into one light, so a spell across a cell edge isn't lit twice. Slots are exclusive
+  (2026-12-02): a light claims its hashed slot with a key for its kind and cell, or the next free one, so two lights
+  never add up in one slot (Aura and the Totem ring, centred on the same spot, used to).
 - **Lights that come and go** (done, 2026-12-01). Spells appear and vanish in a frame. Each light slot is kept in a
   small history image (`wynn_spell_hist_img`, written by `program/wynn_spell_fade.csh` before deferred shading) and
   fades out over its kind's fade time: 0.25 s, or 0.7 s for Teleport and the main attack, whose lines vanish at once.
+- **Ring lights** (done, 2026-12-02). A part that is a circle drawn on a flat square, the Totem's ring, lights a
+  band along the circle instead of a point at its middle: the slot also sums its vertices' squared distances, which
+  give the circle's radius. Aura's pellets, flying out together, are a ring light that grows with them (see "Playtest: Shaman and Skyseer" in [research/wynn-spells.md](research/wynn-spells.md)).
 - **Flipbook parts.** Some parts animate by model, not texture: every tick the server adds 65536 to their
   `custom_model_data`, which picks a model with the next frame's texture (Heal, the Meteor's sparks, Mage's Meteor
   ring). Every frame's pixel hash needs its own line in the spell table, or the light lasts one tick.
@@ -179,7 +189,8 @@ README and the mod's description change at the first release that ships spell li
    reserved ID range, several casts at once. The pack survey and Mage candidates.
 2. **Survey the 20 base spells**, base class and reskin, in one or two playtest sessions. Fill the survey table.
    Decide per spell: glow, light, or skip. Mage and Dark Wizard done (2026-12-01), with the main attack; Warrior and
-   Knight done (2026-12-01); Archer and Assassin done (2026-12-02); Shaman next.
+   Knight done (2026-12-01); Archer, Assassin and Shaman done (2026-12-02). **Done**: all 20 base spells and the main
+   attacks are surveyed, each with its decision. All 32 kinds (0-31) are taken.
 3. **Decide where it lives** (done, 2026-12-01): Wynn-Photon, nothing upstream. The rules are changed.
 4. **Implement the model spells** class by class, each checked in the dev client and then on live. Several casts at
    once and fading go in here.

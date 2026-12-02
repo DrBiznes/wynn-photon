@@ -249,6 +249,78 @@ gave it by chance: only its first frame is in the table, so the crimson light bl
 suits its mix of dark and light. Lighting all eight frames was tried and looked worse. Multihit (a dim light, 0.4,
 fading over 0.7 s) and the Smoke Bombs' bands (a small light, 0.4) are still being tried out.
 
+## Playtest: Shaman and Skyseer (2026-12-02)
+
+The fifth and last capture session of the base spells, the same way: debug build, `custom_model_data` from the
+2026-11-23 pack, which matched live. Every part is an `oak_boat` item display (`item_display: "gui"`).
+
+| Spell | Shaman | Skyseer | What the capture shows |
+| --- | --- | --- | --- |
+| Totem | ring 33716-33717 (`7b8aec28`), arcs 33722-33736 even (`e994a036`, animated), body 33751 | ring 33720-33721 (`c6b86681`), arcs 33723-33737 odd (`194377cc`), body 33752 | The carved wooden totem (22 elements, scaled 14×) lands about 1.2 s after the cast, with a green burst (9 models 33755-33763 scaled 112×, a 13-frame flipbook, the same for both classes). A thin ring 25 blocks wide lies on the ground around it (scaled 312×) and a dozen arcs rise around it (`billboard: "vertical"`), for about 8.5 s; the totem stays about 10 s. Shaman's ring and arcs are lime and green, Skyseer's aqua. |
+| Aura | 3 models 1835-1837, 15 pellets a cast (`6652f6e1`) | 1844-1846 (`5cee76a5`) | Pellets of three streaks stretched 10× along their length, each riding a carrier entity, sent out from the totem together: all 15 are always as far from it, from 1.7 to 16 blocks at 0.57 blocks a tick, gone after about 1.3-1.6 s. Shaman's are green, Skyseer's tan, rust and teal. Each model names four textures; 1838 (lavender) and 1841 (red) weren't drawn. |
+| Uproot | a burst of 39 models 34614-34652, 5 frames (`8b58907a`, `4d6972ee`, `4d51f1d9`, `727ab3f7`, `67407d62`) | 34653-34691, 5 frames (`b5785d82`, `0a9a1001`, `fad34404`, `5d0298a2`, `3a0ea6fa`) | All 39 parts appear in one tick at the target (`billboard: "center"`, scaled 80×), 5 ticks. The path there is particles. Shaman's are lime-green sprouts, Skyseer's teal glyphs. |
+| Haul | nothing | nothing | No models. |
+| Main attack | 4 models 28886-28889 (`abb2a7fe`) | 28890-28893 (`32d01007`) | A thin line a hit (16×16, scaled 24×), about 1 s. Shaman's goes from purple to lime, Skyseer's from teal to gold. Found between the casts. |
+
+**Models.** Skyseer has models of its own for every part but the Totem's landing burst (Shaman's + 1 for the ring and
+arcs, + 9 for Aura, + 4 for the main attack, + 39 for Uproot). The Uproot and main attack models each name Shaman's
+texture first and Skyseer's second, and the class picks one, as with Knight. The named `wynn/spell/shaman_totem_*` and
+`skyseer_totem_*` textures weren't drawn: the totem is a hashed rig like every other spell.
+
+**Pets.** The user's summoned pets (passengers of the player, 3995-4001, 18592-18599 and 38137-38147) animate every
+tick, which kept every capture open for its full 30 seconds and swallowed the first cast. Dismiss pets before a
+playtest.
+
+**The look.** Every part is thin, bright line art, so one cut on lightness (0.30-0.45) makes all of it glow but its
+darkest ends. The Totem's ring lights a band along itself and its arcs only glow (below). Aura has a kind per class
+(green, warm gold), a ring light growing with its pellets (below); Uproot has a green kind for Shaman and shares
+Hunter's Arrow Bomb cyan kind for Skyseer; the main attack has a dim one (0.4), like
+Teleport's. All fade out over 0.7 s.
+
+**The Totem flickered** at first. Its ring and arcs spread over 25 blocks, so they light the ground as about ten small
+lights, one for each 8-block cell they fall in, and these popped on and off as the arcs came and went. The user liked
+that the light follows the small effects, but not the flicker, and one Totem took most of the 16 light slots, so Aura
+and Uproot cast near it landed in its slots and mixed with it. Tried, in order, each dropped:
+
+1. Fading in (0.5 s) and out (1.0 s), and gliding (0.2 s) instead of jumping, with the small lights kept: smoother,
+   but still too many lights.
+2. The whole Totem as one light, gathered in 32-block cells: it drifted. The arcs outweigh the ring in the average,
+   come and go, and are vertical billboards set off their anchor, so their corners swing round by several blocks as
+   the camera turns.
+3. The ring alone as one light in the middle: steady, but the middle shouldn't be lit.
+4. No light at all, the ring and arcs glowing only: the ring should light the ground too.
+
+**Kept: a ring light along the ring.** The ring spins: every tick the server turns it (`right_rotation` about y) and
+shifts it to match, so its middle stays put while the corners of its square sweep round. That spin is also why its
+small lights hopped between slots in the first version. Its middle never moves, and the spread of its corners gives
+the circle's size: for a square of half-side a, every corner is 2a² squared from the middle, and the circle (radius
+127.4 px of 128) has radius a. So for ring kinds (29 Shaman, 30 Skyseer) the vertex shaders also add each vertex's
+squared distance from its cell's corner (`wynn_spell_img` texel 5), the fade pass turns that into the mean squared
+distance from the middle, and deferred shading lights by the distance to the circle: a band of light along the
+ring, none in the middle. Ring kinds use 40-block cells. The corners sweep a circle about 36 blocks across, so a cell
+edge crosses nearly every ring and its corners keep moving from one slot to another. The first ring light merged the
+slots the corners had just left too, which were fading with stale positions, so the band drifted and seemed to fade
+and come back over the Totem's 10-30 s. Now a ring's stale slots are dropped while a live one is near: the live
+slots always add up to the whole ring (merged twice, with their spreads), and it fades only once all of it is gone.
+Two Totems of one kind less than 40 blocks apart share a light.
+
+**Aura is a ring light too** (the user's idea): its 15 pellets fly out together, always the same distance from the
+totem, so instead of lighting each pellet (many slots, spread over the cells they cross) it lights a band along the
+circle they make, growing with them. For these parts the radius is the square root of the spread itself, not of half
+of it as for the square ring. Shaman's Uproot, which shared Aura's green kind, has kind 31 of its own for that, the
+last of the range.
+
+**Exclusive slots.** A light's slot used to be a hash of its kind and world cell, modulo 16, so two lights could
+land in one slot and add up into a light between them. Aura and the Totem ring, centred on the same spot, made that
+likelier. Now each vertex claims its hashed slot with a key for its kind and cell (`imageAtomicCompSwap` on texel 4,
+the kind moved to texel 6), or takes the next free one; with all 16 taken, the light is left out. The arcs glow only
+(kind 24, both classes), which takes no slot, and Aura (from the totem) and Uproot (usually shot at it) light the
+middle when they're cast (the user's call: the lit ring is the area's clear edge, which helps in play). The
+machinery for 1 and 2 (per-kind fade-in, gliding) is gone again.
+
+**Skipped:** the totem's wooden body, the landing burst (one texture for both classes), and Haul, which has no models.
+The user first had Uproot down as particles only, then saw its burst at the end: only the burst is lit, the path isn't.
+
 ## Survey tooling (debug build)
 
 With a file named `wynn-photon-spell-debug` in the config folder, the mod (`client/SpellDebug.java`):
