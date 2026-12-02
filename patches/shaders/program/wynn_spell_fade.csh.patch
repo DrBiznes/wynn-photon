@@ -1,0 +1,32 @@
+--- /dev/null
++++ b/shaders/program/wynn_spell_fade.csh
+@@ -1,0 +1,29 @@
++/*
++--------------------------------------------------------------------------------
++
++  Wynn-Photon (experimental): spell lights
++
++  program/wynn_spell_fade.csh:
++  Keep each spell light slot's light across frames, so a spell's light fades
++  out instead of vanishing with its parts (see /include/misc/wynn_spells.glsl).
++  Runs before deferred shading, which reads the result
++
++--------------------------------------------------------------------------------
++*/
++
++#include "/include/global.glsl"
++
++layout(local_size_x = 16) in;
++
++const ivec3 workGroups = ivec3(1, 1, 1);
++
++uniform vec3 cameraPosition;
++uniform float frameTime;
++
++#define PROGRAM_WYNN_SPELL_FADE
++#include "/include/misc/wynn_spells.glsl"
++
++void main() {
++    int slot = int(gl_LocalInvocationID.x);
++    if (slot < wynn_spell_slots) wynn_spell_fade(slot);
++}

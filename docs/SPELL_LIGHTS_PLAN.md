@@ -80,16 +80,22 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
 - how it moves: still, a rig, a projectile, how long it stays;
 - what should glow and what colour its light should be, or why it is skipped.
 
-The result is a survey table like this one (Meteor filled in):
+The result is the survey table. Mage and Dark Wizard were surveyed live on 2026-12-01 (see "Playtest: Mage and Dark
+Wizard" in [research/wynn-spells.md](research/wynn-spells.md)); `custom_model_data` is from the 2026-11-23 pack, which
+matched live. All of these glow and light in the debug build and looked right in play; their `spells.txt` lines are
+still candidates (`?`) until they are promoted for a release.
 
-| Spell | Class | Art | Glow | Light | Status |
-| --- | --- | --- | --- | --- | --- |
-| Meteor | Mage | rig of 4 `oak_boat` parts (20388-20391), texture hash `57f6d84a` | fire and cracks | orange | in the table, dev client only |
-| Meteor | Dark Wizard | rig of 4 `oak_boat` parts (20392-20395), texture hash `09101c92` | fire | magenta | live, done |
-| Meteor's trail, sparks, ring, squares, beam | Mage, Dark Wizard | 20396-20451, pairs of hashes | energy | orange, magenta | candidates |
-| Ice Snake? | Mage, Dark Wizard | icicle rigs, 5 parts (33001, 33006) | ice | cyan, magenta | candidates |
-| Heal? Teleport? | Mage, Dark Wizard | beams (32173/32174, 18078/18087, 31950), a cross (32175), a streak (23957) | energy | cyan or orange, magenta | candidates |
-| The other 16 | | twin groups sorted by class in the research doc | | | survey |
+| Spell | Class | Art | Motion | Glow | Light | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| Meteor | Mage / Dark Wizard | rock rig of 4 parts (20382-20385 / 20386-20389), `57f6d84a` / `09101c92` | falls about 1.5 s after the cast | fire and cracks | orange / magenta, 1.5 | rock confirmed; the rest candidates |
+| Meteor's beam, ring, squares | Mage / Dark Wizard | beam 20444 / 20445 (`497c31e3` / `5e242fd0`), ring 20405 / 20407 (`8d5e2f24`, Mage a flipbook of 11 / `9bcf618e` animated), a column of about 26 squares (beam models) | the beam marks the target, then the rock lands | energy | orange / magenta, 1.0 | candidates, seen live |
+| Meteor's sparks | both | shared models 20394-20403, a 9-frame flipbook (`93b5cd94`… / `14426715`…) | burst on impact | energy | orange / magenta | candidates, all frames |
+| Meteor's flame (20404, `88659147` and 6 more frames) | both, the same texture | | burst on impact | | | skip for now: one texture for both classes, can't pick a colour |
+| Teleport | Mage / Dark Wizard | 112 short-lived parts of 5 models (32995-32999 / 33000-33004), `e309127f` / `27f8b6c3` | a line along the jump, gone in a blink | energy | cyan / magenta, 0.4, fading over 0.7 s | candidates, own kinds 7 and 8 |
+| Ice Snake | Mage / Dark Wizard | 80 shards of 9 models (18072-18080 / 18081-18089), `d4507c03` / `0939dd86` | pairs facing the camera, each 0.6 s, stepping forward | ice | cyan / magenta, 1.0 | candidates |
+| Heal | Mage / Dark Wizard | a rune circle 10 blocks wide and rising rings, 19 models scaled 160× (13609-13627 / 13628-13646), a 7-frame flipbook (`210c6694`… / `2eec6036`…) | on the caster, 3.5 s | energy | cyan / magenta, 1.0 | candidates, all frames |
+| Main attack | Mage / Dark Wizard | a beam, 1 model stretched along the shot (32167 / 32168), `51f5b598` / `03586bff` | a blink | energy | cyan / magenta, 0.4, fading over 0.7 s | candidates, kinds 7 and 8 |
+| The other 16 | | twin groups sorted by class in the research doc | | | | survey |
 
 ## Implementation
 
@@ -108,8 +114,12 @@ Changes to the prototype before more spells go in:
   bits, so masks up to 255 survive; nothing else in Photon reads masks above 127 on entities.
 - **Several casts at once** (done): 16 light slots, picked by spell kind and 8-block world cell; same-kind slots less
   than 6 blocks apart merge back into one light, so a spell across a cell edge isn't lit twice.
-- **Lights that come and go.** Spells appear and vanish in a frame. A short fade, from the previous frame's light,
-  would look less abrupt. Needs a small history image.
+- **Lights that come and go** (done, 2026-12-01). Spells appear and vanish in a frame. Each light slot is kept in a
+  small history image (`wynn_spell_hist_img`, written by `program/wynn_spell_fade.csh` before deferred shading) and
+  fades out over its kind's fade time: 0.25 s, or 0.7 s for Teleport and the main attack, whose lines vanish at once.
+- **Flipbook parts.** Some parts animate by model, not texture: every tick the server adds 65536 to their
+  `custom_model_data`, which picks a model with the next frame's texture (Heal, the Meteor's sparks, Mage's Meteor
+  ring). Every frame's pixel hash needs its own line in the spell table, or the light lasts one tick.
 
 ### Particles
 
@@ -131,15 +141,13 @@ glow and light. Either half could live in WynnIris.
 | Speed | We control it and release when ready | Depends on the WynnIris maintainer's time and interest |
 | Project rules | Must change: "terrain only", "leave entity programs alone" (see below) | Unchanged for the tagging; the pack side still edits entity programs |
 
-**Recommendation:** build the first product in Wynn-Photon, which is fast to iterate with playtests, but keep the
-tagging half small and self-contained so it can move. Talk to the WynnIris maintainer early: describe the tags (which
-IDs mean which spells, how a pack reads them) and offer to send a pull request once the format stops changing. If
-WynnIris takes it, Wynn-Photon drops its mixin and keeps only the pack side. **This is the user's decision**, ideally
-before milestone 3.
+**Decided (2026-12-01): Wynn-Photon.** Spell lights are part of the Wynn-Photon mod and pack, both halves. No
+request or pull request goes upstream to WynnIris. The table above is kept as the reasoning.
 
-### Rule changes if it lives in Wynn-Photon
+### Rule changes (done, 2026-12-01)
 
-These need updating in `CLAUDE.md`, `docs/PROJECT_PLAN.md` ("Principles") and `research/wynn-rp-blocks.md` ("Scope"):
+Made in `CLAUDE.md`, `docs/PROJECT_PLAN.md` ("Principles") and `research/wynn-rp-blocks.md` ("Scope", rule 7). The
+README and the mod's description change at the first release that ships spell lights:
 
 - **"Terrain only"** gets an exception: spell models (glow and light), like the sky exceptions.
 - **"Leave Photon's entity programs alone"** gets an exception for the small spell additions in
@@ -155,8 +163,9 @@ These need updating in `CLAUDE.md`, `docs/PROJECT_PLAN.md` ("Principles") and `r
 1. **Tooling (done, 2026-11-22).** Cast markers and animation capture in the debug build. Spell table in a data file,
    reserved ID range, several casts at once. The pack survey and Mage candidates.
 2. **Survey the 20 base spells**, base class and reskin, in one or two playtest sessions. Fill the survey table.
-   Decide per spell: glow, light, or skip.
-3. **Decide where it lives** (WynnIris or Wynn-Photon) and change the rules to match.
+   Decide per spell: glow, light, or skip. Mage and Dark Wizard done (2026-12-01), with the main attack; Warrior and
+   Knight next, then Archer, Assassin and Shaman.
+3. **Decide where it lives** (done, 2026-12-01): Wynn-Photon, nothing upstream. The rules are changed.
 4. **Implement the model spells** class by class, each checked in the dev client and then on live. Several casts at
    once and fading go in here.
 5. **First product release:** the base four spells of each class that make sense, with a "Spell Lights" toggle and
@@ -168,5 +177,5 @@ These need updating in `CLAUDE.md`, `docs/PROJECT_PLAN.md` ("Principles") and `r
 
 - Which twin groups are which spells, and which parts the server shows together? (Milestone 2.)
 - Answered: Wynntils' `SpellEvent.Cast` can be listened to by reflection. The material mask holds IDs up to 255.
-- Does the WynnIris maintainer want spell tags in WynnIris?
+- Answered: spell lights stay in Wynn-Photon; nothing is offered to WynnIris.
 - How often does Wynncraft change spell art? Each change breaks a pixel hash, which the debug log shows.

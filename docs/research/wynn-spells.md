@@ -128,6 +128,46 @@ Then two signals:
 What the pack can't say: which spell a group belongs to, which groups are spells at all (some may be weapons, mobs or
 cosmetics recoloured the same way), and which parts the server shows together. The playtest's captures answer that.
 
+The `custom_model_data` numbers above are the 2026-11-21 pack's. In the 2026-11-23 pack (`0b5bc7e0…`), which live
+still served on 2026-12-01, the Mage spells sit 6 lower (Mage's Meteor rig is 20382-20385); the pixel hashes are
+unchanged.
+
+## Playtest: Mage and Dark Wizard (2026-12-01)
+
+The first live capture session, with the debug build, Wynntils naming the casts. `custom_model_data` is the 2026-11-23
+pack's, which matched live; `tools/spell-survey/survey.py map` of that pack maps every captured model to its textures.
+Every part is an `oak_boat` item display, `item_display: "gui"`, at full brightness (`brightness` 15/15).
+
+| Spell | Mage | Dark Wizard | What the capture shows |
+| --- | --- | --- | --- |
+| Meteor | rock rig 20382-20385 (`57f6d84a`) | rock rig 20386-20389 (`09101c92`) | At the cast: the beam (20444 / 20445, `497c31e3` / `5e242fd0`) marking the target with a column of about 26 more beam parts, and the ring (Mage 20405 `8d5e2f24`, a flipbook of 11 frames; Dark Wizard 20407 `9bcf618e`, an animated texture). The rock appears about 1.5 s later, high up, and falls. On impact: sparks (20394-20403 for Mage, 20399-20403 for Dark Wizard: the same models, a 9-frame flipbook) and a flame (20404 and its frames, `88659147`…), the same texture for both classes. About 45 entities, 4.5 s. |
+| Teleport | 5 models 32995-32999 (`e309127f`) | 33000-33004 (`27f8b6c3`) | 112 parts in a line along the jump, there for about a second, then gone at once. The pack survey had guessed these were Ice Snake's icicles. |
+| Ice Snake | 9 models 18072-18080 (`d4507c03`) | 18081-18089 (`0939dd86`) | 80 ice shards, `billboard: "vertical"`, scaled 8.5×, in pairs that last about 12 ticks each, each pair a step further on. The pack survey had guessed these were a Teleport beam. |
+| Heal | 19 models 13609-13627 | 13628-13646 | A rune circle 10 blocks wide on the caster (each part scaled 160×, spread ±5 blocks), then smaller rings rising, 3.5 s. A 7-frame flipbook: Mage `210c6694`, `7f92c6dc`, `b64292d7`, `b1595a0e`, `58a5c0dd`, `2b587123`, `b1cffab9`; Dark Wizard `2eec6036`, `ea63265d`, `5f3e5cac`, `01674440`, `cd1c764e`, `4fe4e633`, `7f9efd75`. |
+| Main attack | 1 model 32167 (`51f5b598`) | 32168 (`03586bff`) | A beam: one part scaled up only along its length (`scale [0, 16, 0]` growing), gone in a blink. No Wynntils cast event, so it shows up in automatic captures and inside other casts' captures. |
+
+**Flipbooks.** Heal, the Meteor's sparks and flame, and Mage's Meteor ring animate by model, not by texture: every
+tick the server adds 65536 to the part's `custom_model_data` (13609, 79145, 144681, …), and each of those is a model of
+its own with the next frame's texture. Only the first frame's hash was in the table at first, so Heal lit for one tick
+and seemed to give no light. Every frame now has its line in `spells.txt`.
+
+**Two textures per model.** Several shared models (Heal's, the Meteor's sparks) name a Mage and a Dark Wizard texture;
+which one is drawn depends on the class (the parts carry `custom_model_data` colours, 327168 and 392704 for the Dark
+Wizard Meteor). The texture log shows the one actually drawn.
+
+**What it looks like** (the user, at night, with the debug build): every part above glows and lights the ground in its
+class's colour, and looked right. Teleport's light flickered, because its line appears and vanishes in a blink; it and
+the main attack got kinds of their own (7 for Mage, 8 for Dark Wizard) with a dim light (0.4) that fades out over
+0.7 s. Every other light fades over 0.25 s.
+
+**Skipped:** the Meteor's flame (20404 and its frames). Both classes draw the same picture, so it can't take one class's
+colour; the rest of the Meteor lights the impact anyway.
+
+**The tooling, fixed on the way.** The texture log measured a part's distance from its model's corner, which for
+Heal's parts (scaled 160×) is about 80 blocks away, so Heal never appeared in it; it measures from the model's centre
+now. And a capture started by something else (an NPC's display entities) swallows a cast made within it and ends 30
+seconds after it started, so cast somewhere with nothing else within 12 blocks.
+
 ## Survey tooling (debug build)
 
 With a file named `wynn-photon-spell-debug` in the config folder, the mod (`client/SpellDebug.java`):
@@ -146,10 +186,10 @@ Everything goes to `wynn-photon-spells/` in the game folder (`spells-<time>.log`
 
 ## Limits and open questions
 
-- **Scope.** This edits Photon's entity vertex shaders (`gbuffers_all_solid.vsh`, `gbuffers_all_translucent.vsh`),
-  which `wynn-rp-blocks.md` says to leave to WynnIris. The edits are small and away from WynnIris's anchors, and the
-  test ran with WynnIris, but it needs checking on Wynncraft. Spell glow is arguably WynnIris's area too: it would
-  be a natural WynnIris feature (it already reads sprites at this exact spot).
+- **Scope** (decided 2026-12-01). This edits Photon's entity vertex shaders (`gbuffers_all_solid.vsh`,
+  `gbuffers_all_translucent.vsh`), which `wynn-rp-blocks.md` otherwise leaves to WynnIris. Spell lights are
+  Wynn-Photon's own exception to that rule (its rule 7): the edits are small and away from WynnIris's anchors, and are
+  tested with WynnIris on live. Nothing is offered upstream to WynnIris.
 - **Other spells** need only their texture names or pixel hashes in `SpellTags` and a light color. Every spell is
   modelled (confirmed in play), so all of them can work the way Meteor does. Particles a spell adds on top are drawn
   by the particle programs and can't be tagged.

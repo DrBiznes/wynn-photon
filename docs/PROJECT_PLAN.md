@@ -17,7 +17,10 @@ that, one small labelled patch at a time.
   Wynncraft's resource-pack shader effects into shader packs: glints, translucency, alpha-254/251 emissive and
   shadeless item pixels, skyboxes, skins, text effects and fog. Wynn-Photon changes blocks, block lights, block
   materials and Voxy. It doesn't touch Photon's entity, hand or text programs, colortex11-13, or the "photon" in the
-  pack name. See "Scope" in [research/wynn-rp-blocks.md](research/wynn-rp-blocks.md).
+  pack name. See "Scope" in [research/wynn-rp-blocks.md](research/wynn-rp-blocks.md). The exceptions are the sky
+  (see `CLAUDE.md`) and **spell lights**, which are Wynn-Photon's own (decided 2026-12-01, nothing goes upstream to
+  WynnIris): spell models glow and give light, through small additions to Photon's entity vertex shaders, tested
+  with WynnIris on live.
 - **Every light works with and without Photonics.** A light change updates both the colored-light volume
   (`block.properties` + `light_colors.glsl`) and Photonics (`ph_lights.json`). Removing a light that Photonics'
   defaults list, such as `comparator` or `repeater`, also needs a by-name entry in Photon's `"disabled"` override.
@@ -315,8 +318,8 @@ the base-pack scan, the error reports, settings migration, Iris selection and th
 ### 11. Spell lights (experimental, branch `experimental/spell-lights`)
 
 Spells glow and light up the world around them. Mage's Meteor works on live (2026-11-22), for the base class and
-Dark Wizard. Next: the four base spells of each class, then much later every spell. Needs a decision on whether it
-lives in Wynn-Photon or WynnIris, which changes the "Terrain only" principle. The plan is in
+Dark Wizard. Mage and Dark Wizard's four base spells and main attack are surveyed and glow (2026-12-01). Next: the
+other four classes, then much later every spell. It lives in Wynn-Photon, not WynnIris (decided 2026-12-01). The plan is in
 [SPELL_LIGHTS_PLAN.md](SPELL_LIGHTS_PLAN.md); the research is in [research/wynn-spells.md](research/wynn-spells.md).
 
 ## Brainstorm

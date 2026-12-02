@@ -31,7 +31,7 @@
  
  iris.features.optional = CUSTOM_IMAGES ENTITY_TRANSLUCENT
  
-@@ -457,6 +463,11 @@
+@@ -457,6 +463,15 @@
  #endif
  #endif
  
@@ -40,10 +40,14 @@
 +# frame
 +image.wynn_spell_img = wynn_spell_sampler red_integer r32i int true false 128 1
 +
++# Wynn-Photon (experimental): each spell light slot's light across frames, so
++# it can fade out (program/wynn_spell_fade.csh): 16 slots of 2 texels. Kept
++image.wynn_spell_hist_img = wynn_spell_hist_sampler rgba rgba32f float false false 32 1
++
  # Photonics Gi
  
  #if defined PHOTONICS && defined PHOTONICS_ENABLED && !defined PHOTONICS_RESTIR_COMBINED_GI
-@@ -545,6 +556,87 @@
+@@ -545,6 +560,87 @@
  # Detect whether gamerule doDaylightCycle is enabled
  uniform.bool.daylight_cycle_enabled = worldTime > smooth(worldTime, 0.1, 0.1)
  
@@ -131,7 +135,7 @@
  # Detect whether world age has drastically changed since the last frame
  variable.float.world_age_delta = abs(world_age - smooth(world_age, 0.1, 0.1))
  uniform.bool.world_age_changed = world_age_delta > 1.0
-@@ -596,7 +688,11 @@
+@@ -596,7 +692,11 @@
  uniform.float.biome_pale_garden = 0.0
  #endif
  

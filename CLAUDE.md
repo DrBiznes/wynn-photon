@@ -119,6 +119,14 @@ world, which `installMapWorld` builds from a copy of the user's Wynncraft Voxy c
   world time, so it is shared but never stutters. Whether a time slot holds a meteor is rolled there too, once a frame
   (`wynn_meteor_rolls_*`); the slot periods and lane offsets in `shaders.properties` must match those in
   `meteors.glsl`.
+- Spell lights (experimental, `docs/SPELL_LIGHTS_PLAN.md`) are part of Wynn-Photon, decided 2026-12-01: they stay in
+  this mod and pack, and nothing is offered upstream to WynnIris. They are the one exception to "terrain only" that
+  reaches past the sky: spell models glow and give light, and the mod is a runtime mod for them (a client mixin every
+  frame, Iris reached by reflection). Photon's entity programs may carry the small spell additions in
+  `gbuffers_all_solid.vsh`, `gbuffers_all_translucent.vsh` and `include/vertex/utility.glsl`, and nothing else of
+  them changes; test every such edit with WynnIris running on live. The lights fade out through
+  `program/wynn_spell_fade.csh` (`deferred4_b` in each dimension) into `wynn_spell_hist_img`. Every spell light works
+  with and without Photonics.
 - Every light change updates both the colored-light volume (`block.properties` + `light_colors.glsl`) and Photonics
   (`ph_lights.json`). Photonics' built-in defaults list `repeater`, `comparator`, `redstone_torch` and
   `enchanting_table` by name. To remove one of those lights, also add the block to the `"disabled"` override in

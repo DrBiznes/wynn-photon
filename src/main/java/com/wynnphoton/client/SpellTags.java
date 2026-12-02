@@ -144,7 +144,9 @@ public final class SpellTags {
 		if (!DEBUG || quads.isEmpty()) {
 			return;
 		}
-		Vector3f at = pose.getTranslation(new Vector3f());
+		// The model's centre: the pose's origin is the model's corner (item models are drawn from -0.5), which a
+		// display entity scaled up many times (Heal's circle, 160x) puts far from the model itself
+		Vector3f at = pose.transformPosition(0.5f, 0.5f, 0.5f, new Vector3f());
 		float distance = at.length();
 		if (distance > DEBUG_RANGE) {
 			return; // Far away, or a GUI item (GUI poses are in screen pixels)

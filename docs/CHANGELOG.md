@@ -7,10 +7,13 @@ Every version so far patches Photon v1.4.
 **Added**
 - Spell lights (experimental): Mage's Meteor glows, only on its fire and cracks, and lights up the ground around it, orange for Mage and magenta for Dark Wizard, with or without Photonics. Spells are recognised by their pictures, so they keep working when Wynncraft renames its textures. The Wynn-Photon mod tells the shader which models are spells, so it needs the mod. "Spell Lights (Experimental)" on the Wynn-Photon page sets the strength; 0 turns it off. See `docs/research/wynn-spells.md`.
 - Several spells at once each get their own light: two meteors no longer share one light between them.
+- Spell lights fade out instead of vanishing with the spell.
+- Debug build only, for now: Mage's and Dark Wizard's Teleport, Ice Snake, Heal and main attack glow and light up the ground (cyan for Mage, magenta for Dark Wizard), and so do the Meteor's beam, ring and sparks. Teleport and the main attack have a dimmer light that fades out slowly, so they don't flicker.
 
 **For developers**
 - The spell table is a data file, `wynn_photon/spells.txt`: adding a spell needs no Java. Spells have their own item IDs, 10128-10159, one per look (glow rule and light colour, in `include/misc/wynn_spells.glsl`).
-- The spell debug build (a `wynn-photon-spell-debug` file in the config folder) logs every cast Wynntils sees, captures the display entities that follow, and writes each capture as a replayable datapack function, in `wynn-photon-spells/` in the game folder. It also uses the table's candidates, parts found in the server pack but not yet seen cast.
+- The spell debug build (a `wynn-photon-spell-debug` file in the config folder) logs every cast Wynntils sees, captures the display entities that follow, and writes each capture as a replayable datapack function, in `wynn-photon-spells/` in the game folder. It also uses the table's candidates, parts found in the server pack but not yet seen cast. Its texture log now finds parts scaled up many times, like Heal's circle.
+- Spell lights are part of Wynn-Photon, not WynnIris (decided 2026-12-01); `CLAUDE.md` and the scope docs have the exception.
 
 ## 0.10.2
 

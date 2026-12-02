@@ -37,23 +37,72 @@
 ? 10133 pixels 14426715  Dark Wizard Meteor? sparks (item/w8271130531711112748) [20400-20409]
 ? 10134 pixels 8d5e2f24  Mage Meteor? ring (item/w7789082004905260648) [20411-20412]
 ? 10133 pixels 9bcf618e  Dark Wizard Meteor? ring (item/w-3022664126527969947) [20413-20414]
+# The Meteor's sparks and Mage's ring are flipbooks like Heal (playtest 2026-12-01): +65536 per tick, a texture per
+# frame. The sparks' first frames are the lines above
+? 10134 pixels 8f12ed4c  Mage Meteor sparks, frame 2 (item/w5760605778351216698)
+? 10134 pixels 82b711e2  Mage Meteor sparks, frame 3 (item/w-703682659805593684)
+? 10134 pixels f687a25d  Mage Meteor sparks, frame 4 (item/w4283783231132260330)
+? 10134 pixels bae8f06a  Mage Meteor sparks, frame 5 (item/w-8325906231652971146)
+? 10134 pixels 63fd4287  Mage Meteor sparks, frame 6 (item/w8826810595594389549)
+? 10134 pixels 4752cb8c  Mage Meteor sparks, frame 7 (item/w1062693303401020507)
+? 10134 pixels 1da0b1c7  Mage Meteor sparks, frame 8 (item/w4394118447890184618)
+? 10134 pixels a8b79f77  Mage Meteor sparks, frame 9 (item/w5652387102702695611)
+? 10133 pixels 24526d5f  Dark Wizard Meteor sparks, frame 2 (item/w3044909226969806460)
+? 10133 pixels b4d03142  Dark Wizard Meteor sparks, frame 3 (item/w1431705392199406112)
+? 10133 pixels 7ed0fde0  Dark Wizard Meteor sparks, frame 4 (item/w5861972640034896453)
+? 10133 pixels bfa0fb1e  Dark Wizard Meteor sparks, frame 5 (item/w6644677721890058583)
+? 10133 pixels 449c1f77  Dark Wizard Meteor sparks, frame 6 (item/w-379067617738733962)
+? 10133 pixels b8fa94d1  Dark Wizard Meteor sparks, frame 7 (item/w-5769016544270152986)
+? 10133 pixels 46c834ed  Dark Wizard Meteor sparks, frame 8 (item/w878598448025882884)
+? 10133 pixels 3a627523  Dark Wizard Meteor sparks, frame 9 (item/w-260198031008756224)
+? 10134 pixels 4ffa62db  Mage Meteor ring, frame 2 (item/w-4095592590273349874)
+? 10134 pixels b17ed73b  Mage Meteor ring, frame 3 (item/w-1613804554463736779)
+? 10134 pixels abcc93e6  Mage Meteor ring, frame 4 (item/w-1672614461579201709)
+? 10134 pixels 2f64cbea  Mage Meteor ring, frame 5 (item/w-363912824735564090)
+? 10134 pixels 3cc7e930  Mage Meteor ring, frame 6 (item/w9062774420095677687)
+? 10134 pixels f33355ea  Mage Meteor ring, frame 7 (item/w7115958360393030290)
+? 10134 pixels 8ef13833  Mage Meteor ring, frame 8 (item/w6564436252139927592)
+? 10134 pixels 1f722019  Mage Meteor ring, frame 9 (item/w3842148592035921675)
+? 10134 pixels b3264a88  Mage Meteor ring, frame 10 (item/w6614094603409415645)
+? 10134 pixels fcd7b1f8  Mage Meteor ring, frame 11 (item/w8809944234015360090)
 ? 10134 pixels 23f92cf5  Mage Meteor? squares (item/w4157175555459561993) [20424-20449]
 ? 10133 pixels d5121c68  Dark Wizard Meteor? squares (item/w1500737648895922699) [20424-20449]
 ? 10134 pixels 497c31e3  Mage Meteor? beam (item/w3078232694307518545) [20450]
 ? 10133 pixels 5e242fd0  Dark Wizard Meteor? beam (item/w-6338383348428425739) [20451]
-# Ice Snake? Five-part icicle rigs
-? 10132 pixels e309127f  Mage Ice Snake? icicles (item/w8482020955053293757) [33001-33005]
-? 10133 pixels 27f8b6c3  Dark Wizard Ice Snake? icicles (item/w1184845844033314188) [33006-33010]
+# Teleport (playtest 2026-12-01): a line of short-lived parts, five models (Mage 32995-32999, Dark Wizard 33000-33004
+# in the 2026-11-23 pack). Kinds of their own: a dim light that fades out slowly, as the line vanishes at once
+? 10135 pixels e309127f  Mage Teleport (item/w8482020955053293757)
+? 10136 pixels 27f8b6c3  Dark Wizard Teleport (item/w1184845844033314188)
 # Heal or Teleport? Beams, crosses and a streak
-? 10132 pixels 51f5b598  Mage Heal/Teleport? beam (item/w-149307511030795652) [32173]
-? 10133 pixels 03586bff  Dark Wizard Heal/Teleport? beam (item/w5890375669862315721) [32174]
+# The main attack (playtest 2026-12-01): a beam, one model stretched along the shot (Mage 32167, Dark Wizard 32168 in the
+# 2026-11-23 pack), there and gone in a blink like Teleport, so it shares Teleport's dim, slowly fading light
+? 10135 pixels 51f5b598  Mage main attack beam (item/w-149307511030795652)
+? 10136 pixels 03586bff  Dark Wizard main attack beam (item/w5890375669862315721)
 ? 10132 pixels 664be6c8  Mage Heal? cross (item/w-4588004333971226406) [32175-32176]
 ? 10133 pixels 06a944b5  Dark Wizard Heal? cross (item/w5053259520052321990) [32175-32176]
-? 10132 pixels d4507c03  Mage Teleport? beam (item/w1206912931366766147) [18078-18086]
-? 10133 pixels 0939dd86  Dark Wizard Teleport? beam (item/w5260008808884117306) [18087-18095]
+# Ice Snake (playtest 2026-12-01): pairs of ice shards facing the camera, each pair gone after 0.6 s, nine models (Mage
+# 18072-18080, Dark Wizard 18081-18089 in the 2026-11-23 pack)
+? 10132 pixels d4507c03  Mage Ice Snake (item/w1206912931366766147)
+? 10133 pixels 0939dd86  Dark Wizard Ice Snake (item/w5260008808884117306)
 ? 10134 pixels 48e3caf6  Mage spell? streak (item/w35896950026049346) [23957-23966]
 ? 10133 pixels 850f6d3d  Dark Wizard spell? streak (item/w-6306871503108771537) [23957-23966]
 ? 10134 pixels 53d341cf  Mage spell? beam (item/w4239226004967063482) [31950-31951]
 ? 10133 pixels 25a5aec7  Dark Wizard spell? beam (item/w-7786348572118214860) [31950-31951]
-? 10132 pixels 210c6694  Mage spell? cyan sparks (item/w-2229961016400787853) [13615-13652]
-? 10133 pixels 2eec6036  Dark Wizard spell? magenta sparks (item/w-8628475040628661199) [13615-13652]
+# Heal (playtest 2026-12-01): a rune circle 10 blocks wide on the caster, then smaller rings rising, 19 models (Mage
+# 13609-13627, Dark Wizard 13628-13646 in the 2026-11-23 pack). A flipbook: every tick the server adds 65536 to each
+# part's custom_model_data, which picks a model with the next frame's texture, seven frames in all. Every frame needs
+# its own line, or the light lasts one tick
+? 10132 pixels 210c6694  Mage Heal, frame 1 (item/w-2229961016400787853)
+? 10132 pixels 7f92c6dc  Mage Heal, frame 2 (item/w7311287144143499129)
+? 10132 pixels b64292d7  Mage Heal, frame 3 (item/w8432085139361948008)
+? 10132 pixels b1595a0e  Mage Heal, frame 4 (item/w-3102769611789461584)
+? 10132 pixels 58a5c0dd  Mage Heal, frame 5 (item/w-4747874015082619325)
+? 10132 pixels 2b587123  Mage Heal, frame 6 (item/w2201715119746061488)
+? 10132 pixels b1cffab9  Mage Heal, frame 7 (item/w4304859121556811585)
+? 10133 pixels 2eec6036  Dark Wizard Heal, frame 1 (item/w-8628475040628661199)
+? 10133 pixels ea63265d  Dark Wizard Heal, frame 2 (item/w-2226205073043140746)
+? 10133 pixels 5f3e5cac  Dark Wizard Heal, frame 3 (item/w7665994969689421279)
+? 10133 pixels 01674440  Dark Wizard Heal, frame 4 (item/w-8462120834228553864)
+? 10133 pixels cd1c764e  Dark Wizard Heal, frame 5 (item/w-2426951755209662191)
+? 10133 pixels 4fe4e633  Dark Wizard Heal, frame 6 (item/w7608879701019251607)
+? 10133 pixels 7f9efd75  Dark Wizard Heal, frame 7 (item/w6547246207612920394)

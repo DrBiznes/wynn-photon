@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/shaders/include/misc/wynn_spells.glsl
-@@ -1,0 +1,223 @@
+@@ -1,0 +1,283 @@
 +#if !defined INCLUDE_MISC_WYNN_SPELLS
 +#define INCLUDE_MISC_WYNN_SPELLS
 +
@@ -57,6 +57,11 @@
 +//     sparks and rings): pink and magenta glow, the dark purple doesn't
 +//  6  Mage's orange energy (the Meteor's trail, sparks and rings, a streak
 +//     and a beam): the saturated orange and yellow glow
++//  7  Mage's Teleport and main attack beam: the glow of kind 4, but a dim
++//     light that fades out slowly, because both appear and vanish in a blink
++//     and a full light flickers
++//  8  Dark Wizard's Teleport and main attack beam: the same, with the glow of
++//     kind 5
 +const vec4[wynn_spell_kinds] wynn_spell_glow_cut = vec4[](
 +    vec4(0.22, 0.30, 0.12, 0.25),
 +    vec4(0.22, 0.30, 0.12, 0.25),
@@ -65,8 +70,8 @@
 +    vec4(0.00, 0.00, 0.35, 0.60),
 +    vec4(0.30, 0.45, 0.25, 0.40),
 +    vec4(0.45, 0.60, 0.30, 0.45),
-+    vec4(0.0),
-+    vec4(0.0), vec4(0.0), vec4(0.0), vec4(0.0),
++    vec4(0.00, 0.00, 0.35, 0.60),
++    vec4(0.30, 0.45, 0.25, 0.40), vec4(0.0), vec4(0.0), vec4(0.0),
 +    vec4(0.0), vec4(0.0), vec4(0.0), vec4(0.0),
 +    vec4(0.0), vec4(0.0), vec4(0.0), vec4(0.0),
 +    vec4(0.0), vec4(0.0), vec4(0.0), vec4(0.0),
@@ -75,8 +80,8 @@
 +);
 +const float[wynn_spell_kinds] wynn_spell_glow_strength = float[](
 +    1.0, 1.0, 1.0, 1.0,
-+    1.0, 1.0, 1.0, 0.0,
-+    0.0, 0.0, 0.0, 0.0,
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0,
@@ -94,8 +99,9 @@
 +    vec3(0.55, 0.85, 1.00), // Mage's ice and light, cyan (candidate)
 +    vec3(1.00, 0.30, 0.75), // Dark Wizard's energy, magenta (candidate)
 +    vec3(1.00, 0.55, 0.20), // Mage's energy, orange (candidate)
-+    vec3(0.0),
-+    vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
++    vec3(0.55, 0.85, 1.00), // Mage's Teleport and beam, cyan (candidate)
++    vec3(1.00, 0.30, 0.75), // Dark Wizard's Teleport and beam, magenta (candidate)
++    vec3(0.0), vec3(0.0), vec3(0.0),
 +    vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
 +    vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
 +    vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
@@ -104,13 +110,27 @@
 +);
 +const float[wynn_spell_kinds] wynn_spell_light_strength = float[](
 +    1.5, 1.5, 1.5, 1.5,
-+    1.0, 1.0, 1.0, 0.0,
-+    0.0, 0.0, 0.0, 0.0,
++    1.0, 1.0, 1.0, 0.4,
++    0.4, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0
++);
++
++// Per kind: how long the light takes to fade out, in seconds, once the
++// spell's parts are gone. A short fade hides parts that come and go between
++// frames; a long one softens spells that vanish all at once (Teleport)
++const float[wynn_spell_kinds] wynn_spell_light_fade = float[](
++    0.25, 0.25, 0.25, 0.25,
++    0.25, 0.25, 0.25, 0.7,
++    0.7, 0.25, 0.25, 0.25,
++    0.25, 0.25, 0.25, 0.25,
++    0.25, 0.25, 0.25, 0.25,
++    0.25, 0.25, 0.25, 0.25,
++    0.25, 0.25, 0.25, 0.25,
++    0.25, 0.25, 0.25, 0.25
 +);
 +
 +// Texels of wynn_spell_img: wynn_spell_slots groups of eight, each holding the
@@ -121,6 +141,12 @@
 +const float wynn_spell_pos_scale = 16.0;
 +const float wynn_spell_cell_size = 8.0; // blocks
 +const float wynn_spell_merge_distance = 6.0; // blocks
++
++// Texels of wynn_spell_hist_img, which keeps each slot's light across frames
++// so it can fade: per slot, the world position and the light's level (0-1),
++// then the kind and the vertex count. Written by program/wynn_spell_fade.csh
++// before deferred shading, which reads only this
++const int wynn_spell_hist_texels = 2;
 +
 +#if defined IS_IRIS && defined vsh \
 +    && (defined PROGRAM_GBUFFERS_ENTITIES \
@@ -155,33 +181,25 @@
 +#if defined IS_IRIS && defined PROGRAM_DEFERRED4
 +#define WYNN_SPELL_LIGHTS
 +
-+uniform isampler2D wynn_spell_sampler;
++uniform sampler2D wynn_spell_hist_sampler;
 +
 +vec3 get_wynn_spell_light(vec3 scene_pos, float ao) {
 +    if (WYNN_SPELL_LIGHT_I <= 0.0) return vec3(0.0);
 +
-+    // Gather the slots in use: position (xyz) and vertex count (w), and kind
++    // Gather the lit slots: position (xyz) and weight (w: vertex count times
++    // level), kind and level
 +    vec4[wynn_spell_slots] lights;
 +    int[wynn_spell_slots] kinds;
++    float[wynn_spell_slots] levels;
 +    int n = 0;
 +    for (int slot = 0; slot < wynn_spell_slots; ++slot) {
-+        int base = wynn_spell_slot_texels * slot;
-+        int count = texelFetch(wynn_spell_sampler, ivec2(base + 3, 0), 0).x;
-+        if (count <= 0) continue;
++        vec4 a = texelFetch(wynn_spell_hist_sampler, ivec2(wynn_spell_hist_texels * slot, 0), 0);
++        if (!(a.w > 0.0)) continue;
++        vec4 b = texelFetch(wynn_spell_hist_sampler, ivec2(wynn_spell_hist_texels * slot + 1, 0), 0);
 +
-+        lights[n] = vec4(
-+            vec3(
-+                texelFetch(wynn_spell_sampler, ivec2(base + 0, 0), 0).x,
-+                texelFetch(wynn_spell_sampler, ivec2(base + 1, 0), 0).x,
-+                texelFetch(wynn_spell_sampler, ivec2(base + 2, 0), 0).x
-+            ) * rcp(wynn_spell_pos_scale * float(count)),
-+            float(count)
-+        );
-+        kinds[n] = clamp(
-+            texelFetch(wynn_spell_sampler, ivec2(base + 4, 0), 0).x - 1,
-+            0,
-+            wynn_spell_kinds - 1
-+        );
++        lights[n] = vec4(a.xyz - cameraPosition, max(b.y, 1.0) * a.w);
++        kinds[n] = clamp(int(b.x + 0.5), 0, wynn_spell_kinds - 1);
++        levels[n] = min(a.w, 1.0);
 +        ++n;
 +    }
 +    if (n == 0) return vec3(0.0);
@@ -196,6 +214,7 @@
 +            float w = lights[i].w + lights[j].w;
 +            lights[i].xyz = (lights[i].xyz * lights[i].w + lights[j].xyz * lights[j].w) / w;
 +            lights[i].w = w;
++            levels[i] = max(levels[i], levels[j]);
 +            lights[j].w = 0.0;
 +        }
 +    }
@@ -206,6 +225,7 @@
 +        int kind = kinds[i];
 +
 +        float strength = wynn_spell_light_strength[kind] * WYNN_SPELL_LIGHT_I;
++        float level = levels[i] * levels[i]; // Fades out faster than linearly
 +
 +        // Same falloff as the player light: reach grows with the square root
 +        // of the strength
@@ -216,10 +236,50 @@
 +        vec3 color = from_srgb(wynn_spell_light_color[kind])
 +            * (blocklight_scale * rcp(15.0) * 14.0);
 +
-+        lighting += color * (strength * falloff);
++        lighting += color * (strength * falloff * level);
 +    }
 +
 +    return lighting;
++}
++#endif
++
++#if defined IS_IRIS && defined PROGRAM_WYNN_SPELL_FADE
++// The fade pass (program/wynn_spell_fade.csh), one invocation per slot: a slot
++// with vertices this frame is lit fully where they are; an empty one keeps
++// its last position and dims over its kind's fade time
++uniform isampler2D wynn_spell_sampler;
++layout(rgba32f) uniform image2D wynn_spell_hist_img;
++
++void wynn_spell_fade(int slot) {
++    ivec2 at = ivec2(wynn_spell_hist_texels * slot, 0);
++    vec4 a = imageLoad(wynn_spell_hist_img, at);
++    vec4 b = imageLoad(wynn_spell_hist_img, at + ivec2(1, 0));
++
++    int base = wynn_spell_slot_texels * slot;
++    int count = texelFetch(wynn_spell_sampler, ivec2(base + 3, 0), 0).x;
++    if (count > 0) {
++        vec3 pos = vec3(
++            texelFetch(wynn_spell_sampler, ivec2(base + 0, 0), 0).x,
++            texelFetch(wynn_spell_sampler, ivec2(base + 1, 0), 0).x,
++            texelFetch(wynn_spell_sampler, ivec2(base + 2, 0), 0).x
++        ) * rcp(wynn_spell_pos_scale * float(count));
++        int kind = clamp(
++            texelFetch(wynn_spell_sampler, ivec2(base + 4, 0), 0).x - 1,
++            0,
++            wynn_spell_kinds - 1
++        );
++        a = vec4(pos + cameraPosition, 1.0);
++        b = vec4(float(kind), float(count), 0.0, 0.0);
++    } else if (a.w > 0.0 && a.w <= 1.0) {
++        int kind = clamp(int(b.x + 0.5), 0, wynn_spell_kinds - 1);
++        a.w = max(a.w - frameTime / wynn_spell_light_fade[kind], 0.0);
++    } else {
++        a = vec4(0.0); // Unlit, or never written
++        b = vec4(0.0);
++    }
++
++    imageStore(wynn_spell_hist_img, at, a);
++    imageStore(wynn_spell_hist_img, at + ivec2(1, 0), b);
 +}
 +#endif
 +
