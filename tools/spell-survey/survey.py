@@ -30,6 +30,10 @@ Needs Python 3 with Pillow and numpy. Every command takes the pack as an extract
   survey.py variants <map.json> <cmd or hash> ... [--spread <n>]
       The models within <n> (64) custom_model_data of a part, in runs, marking those with the same geometry: where a
       part's reskin and any variants sit in the pack.
+  survey.py tree <out.html> <log or log folder> ... [--marks <node-marks.txt>] [--refresh]
+      The ability-tree tracker: every class's tree from Wynncraft's API (cached a day next to out.html), checked
+      against the logs, as one HTML page: which nodes have had their spell captured while unlocked, which are left.
+      See ability_tree.py for the marks file.
   survey.py sheet <pack folder> <map.json> <from cmd> <to cmd> <out.png>
       A contact sheet of the textures of a custom_model_data range, one tile per run of models sharing a texture.
   survey.py mask <pack folder> <texture> <sat from> <sat to> <light from> <light to> <out.png>
@@ -582,6 +586,11 @@ def main(args):
     elif command == 'variants':
         opts, pos = _options(rest, {'--spread': True})
         variants(pos[0], pos[1:], int(opts.get('--spread', 64)))
+    elif command == 'tree':
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P leaves the script's folder out
+        import ability_tree
+        opts, pos = _options(rest, {'--marks': True, '--refresh': False})
+        ability_tree.build(pos[0], pos[1:], opts.get('--marks'), refresh='--refresh' in opts)
     elif command == 'sheet':
         sheet(rest[0], rest[1], int(rest[2]), int(rest[3]), rest[4])
     elif command == 'mask':

@@ -343,8 +343,8 @@ Built for the ability-tree playtests, where every spell has variants. Everything
 `wynn-photon-spell-debug` file); a build without the file does nothing new.
 
 **Captures name themselves.** When a spell goes off, Wynncraft shows "&lt;spell&gt; Cast! -&lt;n&gt; ✺" on the action
-bar. The debug build reads it (`client/mixin/GuiActionBarSpellMixin` hands every action bar to `SpellDebug`), so a
-capture is named after the spell and its cost without a word in chat. With Wynntils, its own cast event (which reads the
+bar. The debug build reads it (`client/mixin/ActionBarPacketSpellMixin` hands every action bar packet to
+`SpellDebug`), so a capture is named after the spell and its cost without a word in chat. With Wynntils, its own cast event (which reads the
 same message) adds the class, and the two reports of one cast are merged. The old rule stands: a cast names a capture
 only if it comes within 20 ticks of the capture's start, so the label belongs to the cast that opened it; a later cast
 inside a running capture is logged but renames nothing. The same spell cast again while its message is still up is not
@@ -386,15 +386,30 @@ the Totem. Two texture slots (base, reskin) mark class content. But the pack's n
 `item/w<n>` textures), so nothing in it says which node draws what, or whether a run is a variant at all; a capture with
 the node in the tree is still what identifies it. `variants` narrows where to look and what to watch for.
 
+**`survey.py tree <out.html> <log folder>`** is the ability-tree tracker: one HTML page with a tab per class (base and
+reskin together, as the tree is shared). It takes every class's complete tree from Wynncraft's public API
+(`api.wynncraft.com/v3/ability/tree/<class>`, no key, cached for a day in `ability-trees/` next to the page; Wynntils
+downloads the same data) and checks it against every log in the folder. A node counts as **captured** when its spell
+was cast while it was unlocked: the node's spell is the class spell its description names most often (or "Main
+Attack"), and the four spell nodes count whenever their spell is cast, so the logs from before the tree was logged
+still cover the base spells. A node that was unlocked in some capture but whose spell wasn't cast is **unlocked, not
+cast**; white stat nodes and "Cheaper ..." nodes start as **stat** (likely no visuals). The page draws the nine pages
+as in game, 9×6 slots each, coloured by state, with the spell nodes outlined; click a node for its description and
+the captures (log and capture number, for `report`) that cover it. Below is the list of what's left. Since a node's
+spell is a guess from its text, and some nodes change nothing visible, a `node-marks.txt` in the log folder overrides
+the logs, one node a line: `mage Shooting Star = none` (checked, no visuals), `= done` or `= skip`, with an optional
+comment after. Run with `--refresh` to fetch the trees again after an update.
+
 **A playtest, then:** open the ability tree with Wynntils, cast each variant a few seconds apart somewhere with no other
 display entities within 12 blocks, then run `report` on the log, `variants` on any part that isn't in `spells.txt` yet,
-and `frames` to paste the chosen part's lines with its kind's ID.
+and `frames` to paste the chosen part's lines with its kind's ID. Regenerate the tracker to see what's left.
 
 **Not verified in game yet** (built 2026-12-02, no playtest since): the action bar read (the pattern is Wynntils'
-`SpellCastSegmentMatcher`, and the action bar is assumed to reach `Gui.setOverlayMessage`, which both the action bar
-packet and overlay system messages do in 1.21.11; if a mod cancels it first, the Wynntils cast still names the
-capture), the merge of the two reports of one cast, and the ability-tree hook (Wynntils' public API as of its main
-branch on 2026-12-01). `report` was tested on the 2026-12-02 Shaman logs, `frames` and `variants` on the 2026-11-23 map.
+`SpellCastSegmentMatcher`) and the merge of the two reports of one cast. The first version read the action bar in
+`Gui.setOverlayMessage` and saw no cast in the first live test (2026-12-02): Wynntils takes the cast message out of
+the action bar before it gets there, to show it in an overlay of its own. It now reads the packets, before Wynntils.
+The Wynntils cast and the ability-tree hook did work in that test: 12 casts logged their nodes, and all 36 node names
+matched the API's. `report` was tested on the 2026-12-02 Shaman logs, `frames` and `variants` on the 2026-11-23 map.
 
 ## Limits and open questions
 

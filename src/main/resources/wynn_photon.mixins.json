@@ -4,7 +4,7 @@
 	"package": "com.wynnphoton.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"GuiActionBarSpellMixin",
+		"ActionBarPacketSpellMixin",
 		"ItemLayerSpellMixin",
 		"MinecraftTickSpellMixin",
 		"SpriteContentsAccessor"
