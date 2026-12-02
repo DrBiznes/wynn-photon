@@ -130,7 +130,8 @@ side (atomics per spell vertex) needs real spells, so check crowds on live. The 
 
 First run (2026-12-02, the user's PC, 1600x900): every set took 2.3 to 3.4 ms a frame, 32 lights included, and the
 same set shot twice drifted by 0.7 ms, so the cost was below the noise. Run more frames, or a heavier spot, to see it
-on a fast GPU.
+on a fast GPU. On live the same day, a full end-game raid had no lag, but most of its spells were ability-tree
+variants with no light yet, so repeat that once they are in.
 
 ### Updating to a new Photon release
 

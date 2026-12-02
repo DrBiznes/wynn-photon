@@ -71,6 +71,7 @@ def nodes_of(tree, cls):
                           'requires': (v.get('requirements') or {}).get('NODE') or [], 'links': [l for l in v.get('links') or [] if l]})
     spells = [n['name'] for n in nodes if n['kind'] == 'node' + cls.capitalize()]
     for n in nodes:
+        n['colour'], n['priority'] = _colour(n['kind'], cls)
         if n['name'] in spells:
             n['spell'], n['spellNode'] = n['name'], True
             continue
@@ -81,6 +82,21 @@ def nodes_of(tree, cls):
         n['statNode'] = n['kind'] == 'nodeWhite' or n['name'].startswith('Cheaper ')
     archetypes = {k: _plain(v['name']) for k, v in tree.get('archetypes', {}).items()}
     return nodes, spells, archetypes
+
+
+# A node's colour in the tree, and the order to capture them in: red nodes and the archetype ultimates change spells
+# the most, then yellow, purple and blue. White nodes are stats and costs: they never change a spell's models, so
+# there is nothing of them to capture. The class's own colour is its four base spells.
+COLOURS = {'nodeRed': ('red', 1), 'nodeYellow': ('yellow', 2), 'nodePurple': ('purple', 3), 'nodeBlue': ('blue', 4),
+           'nodeWhite': ('white', 9)}
+
+
+def _colour(kind, cls):
+    if kind == 'node' + cls.capitalize():
+        return 'spell', 0
+    if kind.startswith('ultimate'):
+        return 'ultimate', 1
+    return COLOURS.get(kind, ('other', 5))
 
 
 CAST = re.compile(r'cast (.+?)(?: \((?:names this capture|the same cast, reported again)\))?$')
@@ -255,6 +271,11 @@ h1 { font-size: 20px; margin: 0 0 4px; }
 .cell.skip { background: var(--skip); }
 .cell.spellnode { outline: 2px solid var(--accent); outline-offset: -2px; }
 .cell.sel { box-shadow: 0 0 0 2px var(--text); }
+.cell .tier { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; }
+.tier-red { background: #d64541; } .tier-ultimate { background: repeating-linear-gradient(90deg, #d64541 0 4px, #f0b429 4px 8px); }
+.tier-yellow { background: #e6b422; } .tier-purple { background: #9b59b6; } .tier-blue { background: #3b82d6; }
+.tier-white { background: #bdb9b0; } .tier-spell { background: var(--accent); } .tier-other { background: var(--muted); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
 .cell .dot { width: 5px; height: 5px; border-radius: 50%; position: absolute; top: 2px; right: 2px; }
 .detail { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
   margin: 14px 0; min-height: 64px; }
@@ -289,10 +310,19 @@ tr.row:hover td { background: color-mix(in srgb, var(--accent) 8%, transparent);
     <span><i style="background:var(--unlocked);border-color:transparent"></i>unlocked in a capture, its spell not cast</span>
     <span><i style="background:var(--unlocked);background-image:repeating-linear-gradient(45deg,transparent 0 3px,var(--panel) 3px 5px);border-color:transparent"></i>unlocked in a capture, names no spell: check and mark</span>
     <span><i style="background:var(--todo)"></i>to do</span>
-    <span><i style="background:var(--stat)"></i>stat or cost node (likely no visuals)</span>
+    <span><i style="background:var(--stat)"></i>white or cost node: no model changes, nothing to capture</span>
     <span><i style="background:var(--none);border-color:transparent"></i>marked none</span>
     <span><i style="background:var(--skip);border-color:transparent"></i>marked skip</span>
     <span><i style="background:transparent;outline:2px solid var(--accent);outline-offset:-2px;border:0"></i>spell node</span>
+  </div>
+  <div class="legend">
+    <span>Node colour, the bar along a node's bottom, is the capture order:</span>
+    <span><i class="tier-red" style="border:0"></i>red</span>
+    <span><i class="tier-ultimate" style="border:0"></i>archetype ultimate</span>
+    <span><i class="tier-yellow" style="border:0"></i>yellow</span>
+    <span><i class="tier-purple" style="border:0"></i>purple</span>
+    <span><i class="tier-blue" style="border:0"></i>blue</span>
+    <span><i class="tier-white" style="border:0"></i>white: stats and costs, never change a spell's models, nothing to capture</span>
   </div>
   <div class="pages" id="pages"></div>
   <div class="detail" id="detail"><span class="sub">Click a node for its description and captures.</span></div>
@@ -301,13 +331,15 @@ tr.row:hover td { background: color-mix(in srgb, var(--accent) 8%, transparent);
     <label><input type="checkbox" id="showStat"> include stat and cost nodes</label>
     <label><input type="checkbox" id="showDone"> include captured and marked</label>
   </div>
-  <div class="wrap"><table><thead><tr><th>Node</th><th>Spell</th><th>Page</th><th>State</th><th>Captures</th></tr></thead>
+  <div class="wrap"><table><thead><tr><th>Node</th><th>Colour</th><th>Spell</th><th>Page</th><th>State</th><th>Captures</th></tr></thead>
   <tbody id="rows"></tbody></table></div>
 </main>
 <script>
 const DATA = /*DATA*/null;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const stateName = {captured:'captured', done:'done', unlocked:'unlocked, spell not cast', check:'unlocked, names no spell: check', todo:'to do', stat:'stat/cost', none:'none', skip:'skip'};
+const stateName = {captured:'captured', done:'done', unlocked:'unlocked, spell not cast', check:'unlocked, names no spell: check', todo:'to do', stat:'white or cost: no model changes', none:'none', skip:'skip'};
+const colourName = {red:'red', ultimate:'ultimate', yellow:'yellow', purple:'purple', blue:'blue', white:'white', spell:'base spell', other:'other'};
+const swatch = n => `<span class="swatch tier-${n.colour}"></span>${colourName[n.colour]}`;
 let current = 0, selected = null;
 function load(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
@@ -326,6 +358,7 @@ function render() {
   document.getElementById('summary').innerHTML =
     `<span><b>${count(['captured','done'])}</b> captured</span><span><b>${count(['unlocked'])}</b> unlocked, not cast</span><span><b>${count(['check'])}</b> to check</span>` +
     `<span><b>${count(['todo'])}</b> to do</span><span><b>${count(['stat','none','skip'])}</b> stat, none or skipped</span>` +
+    `<span>left: ${['red','ultimate','yellow','purple','blue'].map(c => `<b>${cl.nodes.filter(n => n.colour === c && ['todo','unlocked','check'].includes(n.state)).length}</b> ${c}`).join(', ')}</span>` +
     `<span style="color:var(--muted)">${cl.casts} casts in the logs, ${cl.withTree} with the ability tree · spells: ${cl.spells.join(', ')}</span>`;
   const byPage = {};
   cl.nodes.forEach((n, i) => { (byPage[n.page] = byPage[n.page] || {})[n.x + ',' + n.y] = i; });
@@ -336,7 +369,7 @@ function render() {
       const i = (byPage[p] || {})[x + ',' + y];
       if (i === undefined) { cells += '<div class="cell empty"></div>'; continue; }
       const n = cl.nodes[i];
-      cells += `<div class="cell ${n.state}${n.spellNode ? ' spellnode' : ''}${selected === i ? ' sel' : ''}" data-n="${i}" title="${esc(n.name)} (${stateName[n.state]})"></div>`;
+      cells += `<div class="cell ${n.state}${n.spellNode ? ' spellnode' : ''}${selected === i ? ' sel' : ''}" data-n="${i}" title="${esc(n.name)}, ${colourName[n.colour]} (${stateName[n.state]})"><span class="tier tier-${n.colour}"></span></div>`;
     }
     pages += `<div class="page"><h3>Page ${p}</h3><div class="grid">${cells}</div></div>`;
   }
@@ -345,12 +378,13 @@ function render() {
   const order = {check: 0, unlocked: 0.5, todo: 1, stat: 2, skip: 3, none: 4, captured: 5, done: 6};
   const rows = cl.nodes.map((n, i) => [n, i])
     .filter(([n]) => (showStat || !['stat','none','skip'].includes(n.state)) && (showDone || !['captured','done'].includes(n.state)))
-    .sort((a, b) => order[a[0].state] - order[b[0].state] || (!a[0].spell - !b[0].spell) || (a[0].spell || '').localeCompare(b[0].spell || '') || a[0].page - b[0].page);
+    .sort((a, b) => (order[a[0].state] >= 2) - (order[b[0].state] >= 2) || a[0].priority - b[0].priority
+      || order[a[0].state] - order[b[0].state] || (!a[0].spell - !b[0].spell) || (a[0].spell || '').localeCompare(b[0].spell || '') || a[0].page - b[0].page);
   document.getElementById('rows').innerHTML = rows.map(([n, i]) =>
     `<tr class="row" data-n="${i}"><td>${esc(n.name)}${n.archetype ? ` <span style="color:var(--muted)">· ${esc(cl.archetypes[n.archetype] || n.archetype)}</span>` : ''}</td>` +
-    `<td>${esc(n.spell || '-')}</td><td>${n.page}</td><td><span class="pill ${n.state}">${stateName[n.state]}</span></td>` +
+    `<td>${swatch(n)}</td><td>${esc(n.spell || '-')}</td><td>${n.page}</td><td><span class="pill ${n.state}">${stateName[n.state]}</span></td>` +
     `<td>${n.variants.length ? esc(n.variants.join(', ')) : n.captures.length ? n.captures.length : ''}</td></tr>`).join('') ||
-    '<tr><td colspan="5" style="color:var(--muted)">Nothing left with these filters.</td></tr>';
+    '<tr><td colspan="6" style="color:var(--muted)">Nothing left with these filters.</td></tr>';
   showDetail();
 }
 function showDetail() {
@@ -358,7 +392,7 @@ function showDetail() {
   if (selected === null || !cl.nodes[selected]) { el.innerHTML = '<span class="sub">Click a node for its description and captures.</span>'; return; }
   const n = cl.nodes[selected];
   const caps = n.captures.length ? n.captures.map(esc).join('<br>') : 'none yet';
-  el.innerHTML = `<h2>${esc(n.name)}</h2><div class="meta">${cl.name} · page ${n.page} · ${esc(n.spell ? 'modifies ' + n.spell : 'no spell named')}` +
+  el.innerHTML = `<h2>${esc(n.name)}</h2><div class="meta">${cl.name} · ${swatch(n)} node · page ${n.page} · ${esc(n.spell ? 'modifies ' + n.spell : 'no spell named')}` +
     `${n.archetype ? ' · ' + esc(cl.archetypes[n.archetype] || n.archetype) : ''} · <span class="pill ${n.state}">${stateName[n.state]}</span>${n.note ? ' · ' + esc(n.note) : ''}</div>` +
     `<pre>${esc(n.text)}</pre><div class="meta">Captures: ${caps}</div>` +
     (n.seenWith.length ? `<div class="meta">Unlocked during (other spells): ${n.seenWith.map(esc).join(', ')}</div>` : '') +

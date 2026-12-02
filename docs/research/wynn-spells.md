@@ -410,7 +410,11 @@ downloads the same data) and checks it against every log in the folder. A node c
 was cast while it was unlocked: the node's spell is the class spell its description names most often (or "Main
 Attack"), and the four spell nodes count whenever their spell is cast, so the logs from before the tree was logged
 still cover the base spells. A node that was unlocked in some capture but whose spell wasn't cast is **unlocked, not
-cast**; white stat nodes and "Cheaper ..." nodes start as **stat** (likely no visuals). The page draws the nine pages
+cast**; white nodes and "Cheaper ..." nodes start as **stat**: they change numbers (damage, mana cost, range), never
+a spell's models, so there is nothing of them to capture. **Capture order is by node colour**, the colour the node
+has in game (the API's icon): red nodes and the three archetype ultimates first, as they change spells the most, then
+yellow, then purple, then blue. The page draws each node's colour as a bar along the bottom of its cell, counts what's
+left by colour, and sorts the list of nodes left by it. The page draws the nine pages
 as in game, 9×6 slots each, coloured by state, with the spell nodes outlined; click a node for its description and
 the captures (log and capture number, for `report`) that cover it. Below is the list of what's left. Since a node's
 spell is a guess from its text, and some nodes change nothing visible, a `node-marks.txt` in the log folder overrides
@@ -427,6 +431,15 @@ and `frames` to paste the chosen part's lines with its kind's ID. Regenerate the
 the action bar before it gets there, to show it in an overlay of its own. It now reads the packets, before Wynntils.
 The Wynntils cast and the ability-tree hook did work in that test: 12 casts logged their nodes, and all 36 node names
 matched the API's. `report` was tested on the 2026-12-02 Shaman logs, `frames` and `variants` on the 2026-11-23 map.
+
+## Live test: a raid (2026-12-02)
+
+The first live test of the settings page and the cheaper lights, with the candidates file and no debug logging (see
+"Candidates without the debug build"), on the default settings: the base spells looked good, and a whole end-game raid
+with a full party ran with no lag. But many spells in the raid had no light: end-game players have filled-out ability
+trees, so most of what they cast are ability-tree variants, whose parts aren't in the spell table yet. Only the base
+spells' parts are. So the raid says little yet about the cost of many lights at once; test a raid again once the
+end-game spells (red nodes and archetype ultimates first) are in.
 
 ## Limits and open questions
 

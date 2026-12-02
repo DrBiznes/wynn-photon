@@ -77,7 +77,8 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
    after changing it, so Wynntils has the current nodes. Stand somewhere quiet at night, away from mobs and NPCs
    (their display entities start captures too).
 2. For each class, cast its four spells, at least 5 seconds apart (a capture ends 3 seconds after the last change), as
-   the base class and then the reskin. For the ability tree, cast each variant the same way with its node unlocked.
+   the base class and then the reskin. For the ability tree, cast each variant the same way with its node unlocked: red nodes and
+   ultimates first, then yellow, purple and blue; skip white nodes, which change no models.
 3. Send `wynn-photon-spells/` from the instance folder (the log and the replay datapack), with anything that looked
    odd. Then `survey.py report` drafts the table rows, and `survey.py tree` updates the tracker page.
 4. To judge the result, or the frame rate, switch the debug file for `wynn-photon-spell-candidates`: the debug build's
@@ -199,6 +200,11 @@ Where the cost is, and what bounds it:
 The worst case is measured with `testworld/spell_stress_test.txt` (see "The spell lights' cost" in
 [DEVELOPMENT.md](DEVELOPMENT.md)).
 
+On live (2026-12-02): a whole end-game raid on the default settings ran with no lag, but many spells there had no
+light, because end-game players cast ability-tree variants that aren't in the spell table yet (see "Live test: a
+raid" in [research/wynn-spells.md](research/wynn-spells.md)). Test a raid again once the end-game spells are in: that
+is the real check of the 10-player target.
+
 ### Particles
 
 Every spell is a model, so particles are only extras. Iris draws them in `gbuffers_textured`, with no item ID, so
@@ -252,8 +258,9 @@ README and the mod's description change at the first release that ships spell li
    page (see "Settings and cost"; done 2026-12-02).
 6. **Later: every spell.** Ability-tree nodes, archetypes, and new reskins as Wynncraft adds them. The capture
    tooling and the tracker page (`survey.py tree`) are ready for it (2026-12-02); the tracker shows which nodes are
-   still to capture. The pixel hashes
-   need checking after each server pack update.
+   still to capture. Class by class, by node colour: red nodes and the archetype ultimates first, then yellow,
+   purple and blue. White nodes are stats and costs and never change a spell's models, so they are not captured.
+   The pixel hashes need checking after each server pack update.
 
 ## Open questions
 
