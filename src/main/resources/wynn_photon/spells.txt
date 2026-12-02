@@ -86,8 +86,6 @@
 ? 10133 pixels 0939dd86  Dark Wizard Ice Snake (item/w5260008808884117306)
 ? 10134 pixels 48e3caf6  Mage spell? streak (item/w35896950026049346) [23957-23966]
 ? 10133 pixels 850f6d3d  Dark Wizard spell? streak (item/w-6306871503108771537) [23957-23966]
-? 10134 pixels 53d341cf  Mage spell? beam (item/w4239226004967063482) [31950-31951]
-? 10133 pixels 25a5aec7  Dark Wizard spell? beam (item/w-7786348572118214860) [31950-31951]
 # Heal (playtest 2026-12-01): a rune circle 10 blocks wide on the caster, then smaller rings rising, 19 models (Mage
 # 13609-13627, Dark Wizard 13628-13646 in the 2026-11-23 pack). A flipbook: every tick the server adds 65536 to each
 # part's custom_model_data, which picks a model with the next frame's texture, seven frames in all. Every frame needs
@@ -226,3 +224,28 @@
 ? 10146 pixels 6ed8e667  Hunter Escape, frame 4 (item/w-6022577230964563887)
 ? 10146 pixels db8e268f  Hunter Escape, frame 5 (item/w-4876739655705068489)
 ? 10146 pixels 0b4909a8  Hunter Escape, frame 6 (item/w-9051724851065631556)
+
+# Assassin and Ninja (playtest 2026-12-02, the 2026-11-23 pack). Ninja has models of its own (Assassin's + 1, or + 6
+# for the Smoke Bomb), and each Spin Attack, Multihit and main attack model names Assassin's texture first and
+# Ninja's second, and the class picks one. Dash draws no models; the main attack (7983/7984, small pale or grey
+# slashes) and Assassin's Spin Attack are left out on purpose, as plain blade swipes. Multihit and the Smoke Bombs are
+# being tried out
+# Spin Attack: one model, Assassin 31944, Ninja 31945, 8 frames. Ninja only, and only its first frame on purpose: a
+# light that blinks on and fades fast suits its dark and light slash (the user's call)
+? 10147 pixels 25a5aec7  Ninja Spin Attack, first frame only (item/w-7786348572118214860)
+# Multihit: one model, Assassin 21109, Ninja 21110, 6 frames
+? 10148 pixels 608102aa  Assassin Multihit, frame 1 (item/w5027407910404392150)
+? 10148 pixels 505ba1a4  Assassin Multihit, frame 2 (item/w2558437139705034986)
+? 10148 pixels 6bd0fc18  Assassin Multihit, frame 3 (item/w6488803776181001377)
+? 10148 pixels 9d6b5eec  Assassin Multihit, frame 4 (item/w4893941276840387371)
+? 10148 pixels ab19d5fa  Assassin Multihit, frame 5 (item/w993285728259616682)
+? 10148 pixels 161b0762  Assassin Multihit, frame 6 (item/w288122635443869686)
+? 10149 pixels b96ac22d  Ninja Multihit, frame 1 (item/w-4139084261478277585)
+? 10149 pixels 9a932dcf  Ninja Multihit, frame 2 (item/w-2424758623945092349)
+? 10149 pixels 45e533ba  Ninja Multihit, frame 3 (item/w-286309870827440093)
+? 10149 pixels d86b2956  Ninja Multihit, frame 4 (item/w1068793053367861909)
+? 10149 pixels 2c4513a5  Ninja Multihit, frame 5 (item/w8133585394939940770)
+? 10149 pixels 721a29c2  Ninja Multihit, frame 6 (item/w-7365566560581065803)
+# Smoke Bomb: a bomb of 3 models thrown at the target, one texture each class, Assassin 30949-30951, Ninja 30955-30957
+? 10150 pixels 7ed386a5  Assassin Smoke Bomb (item/w1498636826525986879)
+? 10151 pixels c79ab311  Ninja Smoke Bomb (item/w8038943849835962939)

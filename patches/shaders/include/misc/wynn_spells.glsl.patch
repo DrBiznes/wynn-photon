@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/shaders/include/misc/wynn_spells.glsl
-@@ -1,0 +1,317 @@
+@@ -1,0 +1,335 @@
 +#if !defined INCLUDE_MISC_WYNN_SPELLS
 +#define INCLUDE_MISC_WYNN_SPELLS
 +
@@ -80,6 +80,17 @@
 +// 17  Hunter's Arrow Bomb: the same blast in cyan
 +// 18  Hunter's Escape: lavender swirls and a diamond, a dim light like
 +//     Teleport's (Archer's pale grey Escape is left out on purpose)
++// 19  Ninja's Spin Attack: a crimson slash, the cut of kind 5. Only its
++//     first frame is in the table, so the light blinks on and fades fast,
++//     which suits its dark and light slash. Assassin's cream one, both main
++//     attacks and Dash are left out on purpose
++// 20  Assassin's Multihit: pale pink claw slashes, the light ones glow, a
++//     dim light like Teleport's (being tried out)
++// 21  Ninja's Multihit: the same in crimson, dark, so the lightness cut is
++//     low
++// 22  Assassin's Smoke Bomb: a grey stone bomb, its sage green bands glow,
++//     a small light while it flies
++// 23  Ninja's Smoke Bomb: a black bomb, its gold bands glow
 +const vec4[wynn_spell_kinds] wynn_spell_glow_cut = vec4[](
 +    vec4(0.22, 0.30, 0.12, 0.25),
 +    vec4(0.22, 0.30, 0.12, 0.25),
@@ -99,8 +110,12 @@
 +    vec4(0.00, 0.00, 0.30, 0.45),
 +    vec4(0.30, 0.45, 0.25, 0.40),
 +    vec4(0.30, 0.45, 0.25, 0.40),
-+    vec4(0.00, 0.00, 0.25, 0.40), vec4(0.0),
-+    vec4(0.0), vec4(0.0), vec4(0.0), vec4(0.0),
++    vec4(0.00, 0.00, 0.25, 0.40),
++    vec4(0.30, 0.45, 0.25, 0.40),
++    vec4(0.00, 0.00, 0.45, 0.65),
++    vec4(0.30, 0.45, 0.15, 0.30),
++    vec4(0.10, 0.16, 0.28, 0.42),
++    vec4(0.45, 0.60, 0.25, 0.40),
 +    vec4(0.0), vec4(0.0), vec4(0.0), vec4(0.0),
 +    vec4(0.0), vec4(0.0), vec4(0.0), vec4(0.0)
 +);
@@ -109,8 +124,8 @@
 +    1.0, 1.0, 1.0, 1.0,
 +    1.0, 1.0, 1.0, 1.0,
 +    1.0, 1.0, 1.0, 1.0,
-+    1.0, 1.0, 1.0, 0.0,
-+    0.0, 0.0, 0.0, 0.0,
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 1.0, 1.0, 1.0,
 +    0.0, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0
 +);
@@ -137,8 +152,11 @@
 +    vec3(1.00, 0.60, 0.25), // Archer's Arrow Bomb, orange (candidate)
 +    vec3(0.45, 0.95, 0.90), // Hunter's Arrow Bomb, cyan (candidate)
 +    vec3(0.65, 0.60, 1.00), // Hunter's Escape, lavender (candidate)
-+    vec3(0.0),
-+    vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
++    vec3(1.00, 0.25, 0.40), // Ninja's Spin Attack, crimson (candidate)
++    vec3(1.00, 0.70, 0.85), // Assassin's Multihit, pink (candidate)
++    vec3(1.00, 0.25, 0.40), // Ninja's Multihit, crimson (candidate)
++    vec3(0.60, 0.90, 0.70), // Assassin's Smoke Bomb, sage green (candidate)
++    vec3(1.00, 0.70, 0.25), // Ninja's Smoke Bomb, gold (candidate)
 +    vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
 +    vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0)
 +);
@@ -147,8 +165,8 @@
 +    1.0, 1.0, 1.0, 0.4,
 +    0.4, 0.6, 0.6, 1.0,
 +    1.0, 0.6, 0.6, 0.5,
-+    1.0, 1.0, 0.4, 0.0,
-+    0.0, 0.0, 0.0, 0.0,
++    1.0, 1.0, 0.4, 1.0,
++    0.4, 0.4, 0.4, 0.4,
 +    0.0, 0.0, 0.0, 0.0,
 +    0.0, 0.0, 0.0, 0.0
 +);
@@ -162,7 +180,7 @@
 +    0.7, 0.7, 0.7, 0.7,
 +    0.7, 0.7, 0.7, 0.7,
 +    0.7, 0.7, 0.7, 0.25,
-+    0.25, 0.25, 0.25, 0.25,
++    0.7, 0.7, 0.25, 0.25,
 +    0.25, 0.25, 0.25, 0.25,
 +    0.25, 0.25, 0.25, 0.25
 +);

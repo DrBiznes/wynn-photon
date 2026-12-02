@@ -223,6 +223,32 @@ gone within a second, so all the lights fade out over 0.7 s.
 
 **Skipped**, the user's call: Archer's Escape, and the main attack, which has no models anyway.
 
+## Playtest: Assassin and Ninja (2026-12-02)
+
+The fourth capture session, the same way: debug build, `custom_model_data` from the 2026-11-23 pack, which matched
+live. Every part is an `oak_boat` item display (`item_display: "gui"`).
+
+| Spell | Assassin | Ninja | What the capture shows |
+| --- | --- | --- | --- |
+| Spin Attack | 1 model 31944, 8 frames (`53d341cf`, `d5a53ef3`, `e4142097`, `5f300a39`, `00741312`, `ba9d3e2e`, `7ff2a146`, `483d44e8`) | 31945, 8 frames (`25a5aec7`, `07fd67fc`, `6390eeb4`, `2d0d51d9`, `4a3b6ec4`, `bd3a4cc0`, `cd75c8e4`, `45d289a2`) | A big circular slash around the caster (256×256 texture), 8 ticks. Assassin's is cream, Ninja's crimson and dark red. |
+| Multihit | 1 model 21109, 6 frames (`608102aa`, `505ba1a4`, `6bd0fc18`, `9d6b5eec`, `ab19d5fa`, `161b0762`) | 21110, 6 frames (`b96ac22d`, `9a932dcf`, `45e533ba`, `d86b2956`, `2c4513a5`, `721a29c2`) | Claw slashes at the target, 6 ticks a hit, a few hits a cast. Assassin's are pale pink, Ninja's crimson. |
+| Smoke Bomb | 3 models 30949-30951 (`7ed386a5`) | 30955-30957 (`c79ab311`) | A bomb thrown at the target, there a few seconds (one 32×32 texture each). Assassin's is grey stone with sage green bands, Ninja's black with gold bands. The smoke is particles. |
+| Dash | nothing | nothing | No models. |
+| Main attack | 1 model 7983, 8 frames (`7e00a1fd`, `f873eb19`, `8a5bfb6b`, `dd7c7019`, `af6312ef`, `03e9ee8f`, `c49c8781`, `7f743cd9`) | 7984, 8 frames (`2942f962`, `1cd6c73a`, `0f2f5115`, `205074c7`, `1fe60bc8`, `42ec8f94`, `dd2ae3d0`, `b83cf7c4`) | Small slashes (32×32, `billboard: "center"`) at the target, 8 ticks. Assassin's are pale blue, Ninja's grey. Found in automatic captures. |
+
+**Models.** Ninja has models of its own (Assassin's + 1, or + 6 for the Smoke Bomb). The Spin Attack, Multihit and
+main attack models each name Assassin's texture first and Ninja's second, and the class picks one, as with Knight.
+
+**A wrong guess.** The pack survey had filed the Spin Attack textures (31950 in the 2026-11-21 pack) under Mage and Dark
+Wizard as a "beam", so Spin Attack glowed Mage orange and Dark Wizard magenta in the debug build, on its first frame
+only. Those lines are gone.
+
+**The look**, the user's calls: the base spells are mostly plain blade swipes, and a swipe shouldn't light the ground,
+so Assassin's Spin Attack, Dash and both main attacks are left alone. Ninja's Spin Attack keeps the look the wrong guess
+gave it by chance: only its first frame is in the table, so the crimson light blinks on and fades in 0.25 s, which
+suits its mix of dark and light. Lighting all eight frames was tried and looked worse. Multihit (a dim light, 0.4,
+fading over 0.7 s) and the Smoke Bombs' bands (a small light, 0.4) are still being tried out.
+
 ## Survey tooling (debug build)
 
 With a file named `wynn-photon-spell-debug` in the config folder, the mod (`client/SpellDebug.java`):

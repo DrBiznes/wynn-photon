@@ -81,8 +81,8 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
 - what should glow and what colour its light should be, or why it is skipped.
 
 The result is the survey table. Mage and Dark Wizard, then Warrior and Knight, were surveyed live on 2026-12-01, and
-Archer and Hunter on 2026-12-02 (see "Playtest: Mage and Dark Wizard", "Playtest: Warrior and Knight" and "Playtest:
-Archer and Hunter" in [research/wynn-spells.md](research/wynn-spells.md)); `custom_model_data` is from the 2026-11-23
+Archer and Hunter, then Assassin and Ninja, on 2026-12-02 (see "Playtest: Mage and Dark Wizard", "Playtest: Warrior
+and Knight", "Playtest: Archer and Hunter" and "Playtest: Assassin and Ninja" in [research/wynn-spells.md](research/wynn-spells.md)); `custom_model_data` is from the 2026-11-23
 pack, which matched live. All of these glow and light in the debug build and looked right in play; their `spells.txt` lines are still candidates (`?`) until they are promoted for a release.
 
 | Spell | Class | Art | Motion | Glow | Light | Status |
@@ -105,6 +105,11 @@ pack, which matched live. All of these glow and light in the debug build and loo
 | Arrow Shield | Archer / Hunter | 12 small arrows, 3 each of 4 models (1586-1589 / 1590-1593), an animated texture (`14cf7238` / `f4366019`) | circling the caster, 3-4.5 s | the light arrows | cream / indigo, 0.5, fading over 0.7 s | candidates, kinds 15 and 14 |
 | Escape | Archer / Hunter | 3 models (9562-9564 / 9565-9567), a 6-frame flipbook (`b86cb431`… / `fea56b42`…) | at the jump, 6 ticks | Hunter's lavender | Hunter: lavender, 0.4, fading over 0.7 s | Hunter: candidate, kind 18. Archer: skip (the user's call) |
 | Main attack | Archer / Hunter | no models, only arrows and damage numbers | | | | skip |
+| Spin Attack | Assassin / Ninja | a slash, 1 model (31944 / 31945) scaled up, an 8-frame flipbook, cream (`53d341cf`…) / crimson (`25a5aec7`…) | around the caster, 8 ticks | Ninja's crimson | Ninja: crimson, 1.0, only its first frame, so it blinks on and fades over 0.25 s | Ninja: candidate, kind 19. Assassin: skip (the user's call) |
+| Multihit | Assassin / Ninja | claw slashes, 1 model (21109 / 21110), a 6-frame flipbook (`608102aa`… / `b96ac22d`…) | at the target, 6 ticks a hit | the light slashes | pink / crimson, 0.4, fading over 0.7 s | being tried out, kinds 20 and 21, all frames |
+| Smoke Bomb | Assassin / Ninja | a bomb of 3 models (30949-30951 / 30955-30957), one texture each (`7ed386a5` / `c79ab311`) | thrown at the target, a few seconds | its bands | sage green / gold, 0.4 | being tried out, kinds 22 and 23 |
+| Dash | Assassin / Ninja | no models | | | | skip |
+| Main attack | Assassin / Ninja | small slashes, 1 model (7983 / 7984), an 8-frame flipbook (`7e00a1fd`… / `2942f962`…) | 8 ticks at the target | | | skip: a swipe shouldn't light the ground |
 | The other 8 | | twin groups sorted by class in the research doc | | | | survey |
 
 ## Implementation
@@ -174,7 +179,7 @@ README and the mod's description change at the first release that ships spell li
    reserved ID range, several casts at once. The pack survey and Mage candidates.
 2. **Survey the 20 base spells**, base class and reskin, in one or two playtest sessions. Fill the survey table.
    Decide per spell: glow, light, or skip. Mage and Dark Wizard done (2026-12-01), with the main attack; Warrior and
-   Knight done (2026-12-01); Archer, Assassin and Shaman next.
+   Knight done (2026-12-01); Archer and Assassin done (2026-12-02); Shaman next.
 3. **Decide where it lives** (done, 2026-12-01): Wynn-Photon, nothing upstream. The rules are changed.
 4. **Implement the model spells** class by class, each checked in the dev client and then on live. Several casts at
    once and fading go in here.
