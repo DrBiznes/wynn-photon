@@ -33,6 +33,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static com.wynnphoton.WynnPhotonPreLaunch.LOGGER;
 
@@ -42,12 +44,13 @@ import static com.wynnphoton.WynnPhotonPreLaunch.LOGGER;
  * the game log with a {@code [spell debug]} prefix.
  *
  * <ul>
- * <li><b>Cast markers.</b> With Wynntils installed, every spell Wynntils sees cast is logged with its name and the
- * class (base or reskin), through Wynntils' {@code SpellEvent.Cast}. Wynntils is reached by reflection and is not
- * needed.</li>
- * <li><b>Captures.</b> A cast, or (without Wynntils, or before its event arrives) a new display entity or armor stand
- * near the player, starts a capture: for as long as entities keep appearing or changing, then {@link #QUIET_TICKS}
- * more, every display entity and armor stand within {@link #RANGE} blocks is logged when it appears, changes (its
+ * <li><b>Cast markers.</b> Every cast is logged with the spell's name and cost, read from the "&lt;spell&gt; Cast!"
+ * Wynncraft shows on the action bar ({@link #onActionBar}). With Wynntils installed, its {@code SpellEvent.Cast} adds
+ * the class (base or reskin), and the capture gets the ability tree's unlocked nodes as Wynntils last saw them (it
+ * reads them whenever the tree is opened). Wynntils is reached by reflection and is not needed.</li>
+ * <li><b>Captures.</b> A cast, or a new display entity or armor stand near the player, starts a capture, which a
+ * cast within {@link #RENAME_TICKS} then names: for as long as entities keep appearing or changing, then
+ * {@link #QUIET_TICKS} more, every display entity and armor stand within {@link #RANGE} blocks is logged when it appears, changes (its
  * item, transformation, interpolation and teleport times) and goes. The textures drawn on item models during a
  * capture are logged again, once per capture.</li>
  * <li><b>Replays.</b> Each capture is also written as a datapack function, {@code wynn_spell_capture:c<n>/start},
@@ -60,8 +63,20 @@ public final class SpellDebug {
 	private static final double AUTO_RANGE = 12;
 	private static final int QUIET_TICKS = 60;
 	private static final int MAX_TICKS = 600;
-	/** A Wynntils cast this soon after an automatic capture started names that capture. */
+	/** A cast this soon after an automatic capture started names that capture. */
 	private static final int RENAME_TICKS = 20;
+	/** Two reports of one spell this close together (the action bar's and Wynntils') are the same cast. */
+	private static final int SAME_CAST_TICKS = 5;
+
+	/**
+	 * Wynncraft's cast message on the action bar, as Wynntils' {@code SpellCastSegmentMatcher} reads it: the name, "
+	 * Cast!", then up to two costs, each a number and the mana ({@code U+E531}) or health ({@code U+E530}) icon.
+	 */
+	private static final Pattern CAST = Pattern.compile(
+			"([A-Za-z][A-Za-z' ]*?) Cast!((?: -[0-9]+ ?[\\x{E530}\\x{E531}]){0,2})");
+	private static final Pattern COST = Pattern.compile("-([0-9]+) ?([\\x{E530}\\x{E531}])");
+	/** The action bar showed a cast message last time, so the next one is the same cast. */
+	private static boolean castOnActionBar;
 
 	/** NBT keys of a saved entity that a replay doesn't want. */
 	private static final Set<String> VOLATILE_KEYS = Set.of("Pos", "Motion", "UUID", "OnGround", "fall_distance",
@@ -91,6 +106,11 @@ public final class SpellDebug {
 	private static final class Capture {
 		final int number;
 		String label;
+		/** The spell cast that opened the capture, and when; null until one is seen. */
+		String spell;
+		long castTick;
+		/** The ability tree's unlocked nodes when the cast came, from Wynntils; null if unknown. */
+		String nodes;
 		final long start;
 		final Vec3 anchor;
 		long lastChange;
@@ -250,8 +270,8 @@ public final class SpellDebug {
 		if (tracked == null) {
 			tracked = new Tracked(capture.nextIndex++);
 			capture.entities.put(entity.getId(), tracked);
-			log(String.format(Locale.ROOT, "new #%d %s at %+.2f %+.2f %+.2f rot %.1f %.1f %s", tracked.index, type,
-					rel.x, rel.y, rel.z, yRot, xRot, describe(data)));
+			log(String.format(Locale.ROOT, "new #%d %s at %+.2f %+.2f %+.2f rot %.1f %.1f%s %s", tracked.index, type,
+					rel.x, rel.y, rel.z, yRot, xRot, modelData(data), describe(data)));
 			CompoundTag summon = data.copy();
 			ListTag tags = new ListTag();
 			tags.add(StringTag.valueOf("wsc"));
@@ -278,7 +298,8 @@ public final class SpellDebug {
 				if (changed.contains("transformation") && entity instanceof Display) {
 					changed.putInt("start_interpolation", 0);
 				}
-				log(String.format(Locale.ROOT, "change #%d %s", tracked.index, describe(changed)));
+				log(String.format(Locale.ROOT, "change #%d%s %s", tracked.index,
+						changed.contains("item") ? modelData(data) : "", describe(changed)));
 				capture.command("data merge entity @e[tag=" + capture.tag(tracked.index) + ",limit=1] " + changed);
 				capture.lastChange = tick;
 			}
@@ -318,6 +339,26 @@ public final class SpellDebug {
 		}
 	}
 
+	/**
+	 * " cmd=&lt;n&gt;" (and " colors=&lt;c,...&gt;") for the entity's own item's custom_model_data, or "". Up front in
+	 * the log line, because {@link #describe} cuts long data short, and a rider's data comes before the entity's own.
+	 */
+	private static String modelData(CompoundTag data) {
+		CompoundTag item = data.getCompoundOrEmpty("item");
+		CompoundTag modelData = item.getCompoundOrEmpty("components").getCompoundOrEmpty("minecraft:custom_model_data");
+		ListTag floats = modelData.getListOrEmpty("floats");
+		if (floats.isEmpty()) {
+			return "";
+		}
+		StringBuilder text = new StringBuilder(" item=").append(item.getStringOr("id", "?").replace("minecraft:", ""))
+				.append(" cmd=").append((long) floats.getFloatOr(0, 0));
+		ListTag colors = modelData.getListOrEmpty("colors");
+		for (int i = 0; i < colors.size(); i++) {
+			text.append(i == 0 ? " colors=" : ",").append(colors.getIntOr(i, 0));
+		}
+		return text.toString();
+	}
+
 	/** The interesting part of an entity's data for the log: its item (with custom_model_data) and the rest. */
 	private static String describe(CompoundTag data) {
 		String text = data.toString();
@@ -351,6 +392,9 @@ public final class SpellDebug {
 			String anchor = "wsc_anchor_" + done.number;
 			List<String> start = new ArrayList<>();
 			start.add("# Capture " + done.number + ": " + done.label);
+			if (done.nodes != null) {
+				start.add("# Ability tree: " + done.nodes);
+			}
 			start.add("kill @e[tag=wsc_" + done.number + "]");
 			start.add("kill @e[tag=" + anchor + "]");
 			start.add("summon marker ~ ~ ~ {Tags:[\"wsc\",\"wsc_" + done.number + "\",\"" + anchor + "\"]}");
@@ -379,23 +423,75 @@ public final class SpellDebug {
 		}
 	}
 
-	/** Called by Wynntils (through {@link #hookWynntils}) on every spell cast it sees. */
-	private static void onCast(String spell) {
+	/**
+	 * Called with every action bar the client shows. A "&lt;spell&gt; Cast!" that wasn't there in the last one is a
+	 * cast. Wynncraft keeps the message up for a while, so the same spell cast again before it goes is missed, as it is
+	 * by Wynntils.
+	 */
+	public static void onActionBar(net.minecraft.network.chat.Component message) {
+		if (!SpellTags.DEBUG || message == null) {
+			return;
+		}
+		Matcher matcher = CAST.matcher(message.getString());
+		if (!matcher.find()) {
+			castOnActionBar = false;
+			return;
+		}
+		if (castOnActionBar) {
+			return;
+		}
+		castOnActionBar = true;
+		List<String> costs = new ArrayList<>();
+		Matcher cost = COST.matcher(matcher.group(2));
+		while (cost.find()) {
+			costs.add(cost.group(1) + (cost.group(2).equals("") ? " mana" : " health"));
+		}
+		String spell = matcher.group(1).trim();
+		onCast(spell, costs.isEmpty() ? null : "-" + String.join(", -", costs));
+	}
+
+	/**
+	 * A cast, from the action bar or Wynntils, with what that source adds to the name (cost, class), or null. The label
+	 * belongs to the cast that opened the capture: a cast names an automatic capture only within {@link #RENAME_TICKS}
+	 * of its start, and the second report of the same cast (the action bar's and Wynntils') only adds its detail.
+	 */
+	private static void onCast(String spell, String detail) {
 		Minecraft minecraft = Minecraft.getInstance();
 		minecraft.execute(() -> {
 			if (minecraft.player == null) {
 				return;
 			}
-			if (capture != null && tick - capture.start <= RENAME_TICKS && capture.label.startsWith("auto")) {
-				capture.label = spell;
-				log("cast " + spell + " (names this capture)");
-			} else {
-				log("cast " + spell);
-				if (capture == null) {
-					start(spell, minecraft.player.position());
+			String text = detail == null ? spell : spell + " (" + detail + ")";
+			if (capture != null && capture.spell != null && tick - capture.castTick <= SAME_CAST_TICKS
+					&& sameSpell(capture.spell, spell)) {
+				if (detail != null && !capture.label.contains(detail)) {
+					capture.label += " (" + detail + ")";
 				}
+				log("cast " + text + " (the same cast, reported again)");
+				return;
+			}
+			if (capture != null && capture.spell == null && tick - capture.start <= RENAME_TICKS) {
+				capture.label = text;
+				log("cast " + text + " (names this capture)");
+			} else {
+				log("cast " + text);
+				if (capture != null) {
+					return; // A later cast inside a running capture doesn't rename it
+				}
+				start(text, minecraft.player.position());
+			}
+			capture.spell = spell;
+			capture.castTick = tick;
+			capture.nodes = abilityNodes();
+			if (capture.nodes != null) {
+				log("ability tree: " + capture.nodes);
 			}
 		});
+	}
+
+	/** Whether two names are one spell: Wynntils names some spells by a prefix of what the action bar says. */
+	private static boolean sameSpell(String a, String b) {
+		return a.startsWith(b) || b.startsWith(a);
 	}
 
 	/**
@@ -435,7 +531,33 @@ public final class SpellDebug {
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			spell = "a spell (" + e + ")";
 		}
-		onCast(spell + " as " + className());
+		onCast(spell, "as " + className());
+	}
+
+	/**
+	 * The ability tree's unlocked nodes, as Wynntils last read them for this character ({@code
+	 * Models.AbilityTree.getUnlockedAbilities()}, kept between sessions and updated whenever the tree is opened), or
+	 * null without Wynntils or before the tree was ever opened.
+	 */
+	private static String abilityNodes() {
+		if (!wynntilsHooked) {
+			return null;
+		}
+		try {
+			Object model = Class.forName("com.wynntils.core.components.Models").getField("AbilityTree").get(null);
+			List<?> nodes = (List<?>) model.getClass().getMethod("getUnlockedAbilities").invoke(model);
+			if (nodes == null || nodes.isEmpty()) {
+				return "unknown (open the ability tree once with Wynntils)";
+			}
+			List<String> names = new ArrayList<>();
+			for (Object node : nodes) {
+				names.add(String.valueOf(node));
+			}
+			names.sort(null);
+			return names.size() + " nodes: " + String.join("; ", names);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return "unknown (" + e + ")";
+		}
 	}
 
 	/** The player's class as Wynntils knows it, with the reskin's name ("Dark Wizard"), or "?". */

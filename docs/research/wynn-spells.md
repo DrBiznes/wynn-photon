@@ -325,8 +325,8 @@ The user first had Uproot down as particles only, then saw its burst at the end:
 
 With a file named `wynn-photon-spell-debug` in the config folder, the mod (`client/SpellDebug.java`):
 
-- logs every spell Wynntils sees cast, with the class and whether it is the reskin (Wynntils' `SpellEvent.Cast`,
-  reached by reflection; without Wynntils, captures still start on their own);
+- logs every spell cast, read from the action bar, and with Wynntils the class, whether it is the reskin and the
+  ability-tree nodes (see "Capture tooling" below; without Wynntils, captures still start and are named);
 - **captures** what follows: every display entity and armor stand within 24 blocks, when it appears (its full data:
   item and `custom_model_data`, transformation, interpolation and teleport times), changes and goes, and the textures
   drawn on item models meanwhile, with their pixel hashes and spell table entries. A capture starts on a cast, or when
@@ -336,6 +336,65 @@ With a file named `wynn-photon-spell-debug` in the config folder, the mod (`clie
 - uses the spell table's candidates.
 
 Everything goes to `wynn-photon-spells/` in the game folder (`spells-<time>.log` and `datapack/`).
+
+## Capture tooling (2026-12-02)
+
+Built for the ability-tree playtests, where every spell has variants. Everything here is debug only (the
+`wynn-photon-spell-debug` file); a build without the file does nothing new.
+
+**Captures name themselves.** When a spell goes off, Wynncraft shows "&lt;spell&gt; Cast! -&lt;n&gt; ✺" on the action
+bar. The debug build reads it (`client/mixin/GuiActionBarSpellMixin` hands every action bar to `SpellDebug`), so a
+capture is named after the spell and its cost without a word in chat. With Wynntils, its own cast event (which reads the
+same message) adds the class, and the two reports of one cast are merged. The old rule stands: a cast names a capture
+only if it comes within 20 ticks of the capture's start, so the label belongs to the cast that opened it; a later cast
+inside a running capture is logged but renames nothing. The same spell cast again while its message is still up is not
+seen (Wynntils has the same limit), so space casts a couple of seconds apart.
+
+**The ability tree goes into each capture.** Wynntils keeps every character's unlocked ability-tree nodes, read from
+the tree's screen whenever it is opened and saved between sessions (`Models.AbilityTree.getUnlockedAbilities()`). The
+debug build fetches that list by reflection when a cast names a capture and logs it as `ability tree: <n> nodes: ...`
+(also a comment in the replay function). Open the tree once per character, and again after every change, or the list
+is stale. Nothing of Wynntils is needed or bundled; without it, captures are still named from the action bar.
+
+**Log lines carry the model up front.** `new` and `change` lines now begin with `item=<item> cmd=<n>` (and `colors=`
+when the part is tinted), because the full data is cut at 1500 characters and a rider's data comes before its
+vehicle's.
+
+**`survey.py report <log> <map.json>`** turns a capture log into the survey's raw material: per capture its label, the
+casts and ability-tree nodes, then every part grouped into rigs (consecutive models with one texture), with how many
+parts, when they appear and how long they live, their scale and billboard, and for each flipbook step seen the model's
+textures and pixel hashes from the map (`*` marks the ones the texture log saw drawn, which picks base or reskin). It
+ends each capture with a draft table row: `| <spell> | 8x rig of 4 models 4248-4251, 8 frames (hashes) | 12 entities,
+0.5 s |`. Give capture numbers after the map to see only those; pass `-` for the map to skip it. It reads older logs
+too, by finding `custom_model_data` in the data (`colors` may come first).
+
+**`survey.py frames <map.json> <item ID> <cmd or hash> --name "<comment>" [--candidate] [--slot 0]`** prints the
+`spells.txt` lines for a flipbook: it follows the part through the pack's models at cmd, cmd + 65536, … for as long as a
+model sits at exactly that value, and prints one `pixels` line per frame. Models with two texture slots (base class
+first, reskin second) print both unless `--slot` picks one. Checked against the playtests: Bash 8 frames, Uppercut 7,
+War Scream 9, the Warrior main attack 6, all as captured. Heal (8), the Meteor sparks (10) and Mage's Meteor ring
+(12) each have one frame more in the pack than the captures saw; the extra frames are real pictures that the parts die
+before reaching, so listing them costs nothing.
+
+**`survey.py variants <map.json> <cmd or hash> [--spread 64]`** lists the models around a part in runs, with their
+frame counts, textures and how many share the part's geometry. Whether ability-tree variants can be found offline in the
+2026-11-23 pack: partly. Every spell surveyed so far keeps all its parts in one contiguous block (Meteor 20382-20412,
+Totem and Uproot 33720-33763, Bash 4248-4255, Heal 13609-13646), so the unexplained runs right next to a spell are the
+best candidates for its variants: a 7-frame flipbook with base and reskin textures at 20418-20422 beside the Meteor, a
+9-frame one at 4218-4219 beside Bash, a 16-frame one at 13648-13649 beside Heal, a 10-frame one at 33753-33754 beside
+the Totem. Two texture slots (base, reskin) mark class content. But the pack's names are hashes (`w<cmd>` models,
+`item/w<n>` textures), so nothing in it says which node draws what, or whether a run is a variant at all; a capture with
+the node in the tree is still what identifies it. `variants` narrows where to look and what to watch for.
+
+**A playtest, then:** open the ability tree with Wynntils, cast each variant a few seconds apart somewhere with no other
+display entities within 12 blocks, then run `report` on the log, `variants` on any part that isn't in `spells.txt` yet,
+and `frames` to paste the chosen part's lines with its kind's ID.
+
+**Not verified in game yet** (built 2026-12-02, no playtest since): the action bar read (the pattern is Wynntils'
+`SpellCastSegmentMatcher`, and the action bar is assumed to reach `Gui.setOverlayMessage`, which both the action bar
+packet and overlay system messages do in 1.21.11; if a mod cancels it first, the Wynntils cast still names the
+capture), the merge of the two reports of one cast, and the ability-tree hook (Wynntils' public API as of its main
+branch on 2026-12-01). `report` was tested on the 2026-12-02 Shaman logs, `frames` and `variants` on the 2026-11-23 map.
 
 ## Limits and open questions
 
