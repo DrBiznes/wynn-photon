@@ -50,8 +50,11 @@ import static com.wynnphoton.WynnPhotonPreLaunch.LOGGER;
  * reads them whenever the tree is opened). Wynntils is reached by reflection and is not needed.</li>
  * <li><b>Captures.</b> A cast, or a new display entity or armor stand near the player, starts a capture, which a
  * cast within {@link #RENAME_TICKS} then names: for as long as entities keep appearing or changing, then
- * {@link #QUIET_TICKS} more, every display entity and armor stand within {@link #RANGE} blocks is logged when it appears, changes (its
- * item, transformation, interpolation and teleport times) and goes. The textures drawn on item models during a
+ * {@link #QUIET_TICKS} more, every display entity and armor stand within {@link #RANGE} blocks that appeared at most
+ * {@link #PRE_CAPTURE_TICKS} before the capture is logged when it appears, changes (its item, transformation,
+ * interpolation and teleport times) and goes. Older ones, such as a town's animated props and NPC rigs, are left
+ * out: logging every one of them every tick lagged the game. These per-entity lines go to the spell log only, not
+ * the game log. The textures drawn on item models during a
  * capture are logged again, once per capture.</li>
  * <li><b>Replays.</b> Each capture is also written as a datapack function, {@code wynn_spell_capture:c<n>/start},
  * under {@code wynn-photon-spells/datapack}: run it in a world with the Wynncraft resource pack and the capture
@@ -96,6 +99,13 @@ public final class SpellDebug {
 	private static final int ARRIVAL_TICKS = 100;
 	/** Entities seen near the player, so a new one can start a capture. */
 	private static final Set<Integer> known = new HashSet<>();
+	/** The tick each nearby entity in {@link #known} was first seen. */
+	private static final Map<Integer, Long> firstSeen = new HashMap<>();
+	/**
+	 * A capture tracks entities first seen at most this long before it started: a cast can be reported a little after
+	 * its parts appear.
+	 */
+	private static final int PRE_CAPTURE_TICKS = 20;
 
 	private static Capture capture;
 	private static int captures;
@@ -158,16 +168,36 @@ public final class SpellDebug {
 	}
 
 	/** Writes a line to the spell log and the game log. */
-	static synchronized void log(String line) {
+	static void log(String line) {
+		write(line, true);
+	}
+
+	/**
+	 * Writes a line to the spell log only: the per-entity lines of a capture, thousands a second near busy spots, which
+	 * the game log (and its console) can't take on the render thread.
+	 */
+	private static void detail(String line) {
+		write(line, false);
+	}
+
+	private static synchronized void write(String line, boolean gameLog) {
 		String stamped = capture != null
 				? String.format(Locale.ROOT, "[c%d +%d] %s", capture.number, tick - capture.start, line)
 				: line;
-		LOGGER.info("[spell debug] {}", stamped);
+		if (gameLog) {
+			LOGGER.info("[spell debug] {}", stamped);
+		}
 		if (out == null && folder == null) {
 			open();
 		}
 		if (out != null) {
 			out.println(stamped);
+		}
+	}
+
+	/** The spell log is flushed once a second and at the end of each capture, not line by line. */
+	private static synchronized void flushLog() {
+		if (out != null) {
 			out.flush();
 		}
 	}
@@ -196,6 +226,7 @@ public final class SpellDebug {
 		}
 		if (minecraft.level == null || minecraft.player == null) {
 			known.clear();
+			firstSeen.clear();
 			lastLevel = null;
 			if (capture != null) {
 				finish();
@@ -206,6 +237,7 @@ public final class SpellDebug {
 			lastLevel = minecraft.level;
 			arrived = tick;
 			known.clear();
+			firstSeen.clear();
 		}
 		Vec3 player = minecraft.player.position();
 		Set<Integer> present = new HashSet<>();
@@ -227,18 +259,27 @@ public final class SpellDebug {
 		}
 		known.retainAll(present);
 		known.addAll(present);
+		firstSeen.keySet().retainAll(present);
+		for (Integer id : present) {
+			firstSeen.putIfAbsent(id, tick);
+		}
+		if (tick % 20 == 0) {
+			flushLog();
+		}
 
 		if (capture == null) {
 			return;
 		}
 		for (Entity entity : nearby) {
-			track(entity);
+			if (firstSeen.getOrDefault(entity.getId(), tick) >= capture.start - PRE_CAPTURE_TICKS) {
+				track(entity);
+			}
 		}
 		for (var iterator = capture.entities.entrySet().iterator(); iterator.hasNext(); ) {
 			var entry = iterator.next();
 			if (!present.contains(entry.getKey())) {
 				Tracked tracked = entry.getValue();
-				log("gone #" + tracked.index);
+				detail("gone #" + tracked.index);
 				capture.command("kill @e[tag=" + capture.tag(tracked.index) + "]");
 				capture.lastChange = tick;
 				iterator.remove();
@@ -270,7 +311,7 @@ public final class SpellDebug {
 		if (tracked == null) {
 			tracked = new Tracked(capture.nextIndex++);
 			capture.entities.put(entity.getId(), tracked);
-			log(String.format(Locale.ROOT, "new #%d %s at %+.2f %+.2f %+.2f rot %.1f %.1f%s %s", tracked.index, type,
+			detail(String.format(Locale.ROOT, "new #%d %s at %+.2f %+.2f %+.2f rot %.1f %.1f%s %s", tracked.index, type,
 					rel.x, rel.y, rel.z, yRot, xRot, modelData(data), describe(data)));
 			CompoundTag summon = data.copy();
 			ListTag tags = new ListTag();
@@ -298,13 +339,13 @@ public final class SpellDebug {
 				if (changed.contains("transformation") && entity instanceof Display) {
 					changed.putInt("start_interpolation", 0);
 				}
-				log(String.format(Locale.ROOT, "change #%d%s %s", tracked.index,
+				detail(String.format(Locale.ROOT, "change #%d%s %s", tracked.index,
 						changed.contains("item") ? modelData(data) : "", describe(changed)));
 				capture.command("data merge entity @e[tag=" + capture.tag(tracked.index) + ",limit=1] " + changed);
 				capture.lastChange = tick;
 			}
 			if (pos.distanceToSqr(tracked.pos) > 1e-6 || yRot != tracked.yRot || xRot != tracked.xRot) {
-				log(String.format(Locale.ROOT, "move #%d to %+.2f %+.2f %+.2f rot %.1f %.1f", tracked.index, rel.x,
+				detail(String.format(Locale.ROOT, "move #%d to %+.2f %+.2f %+.2f rot %.1f %.1f", tracked.index, rel.x,
 						rel.y, rel.z, yRot, xRot));
 				capture.command(String.format(Locale.ROOT, "tp @e[tag=%s,limit=1] %s %.2f %.2f",
 						capture.tag(tracked.index), relative(rel), yRot, xRot));
@@ -370,6 +411,7 @@ public final class SpellDebug {
 		log(String.format(Locale.ROOT, "capture %d ended after %d ticks: %s, %d entities, %d textures", done.number,
 				tick - done.start, done.label, done.nextIndex, done.textures.size()));
 		capture = null;
+		flushLog();
 		writeReplay(done);
 	}
 
