@@ -2,6 +2,35 @@
 
 Every version so far patches Photon v1.4.
 
+## 0.11.0
+
+**Added**
+- Spell lights: Wynncraft's spells glow and light up the ground and walls around them, with or without Photonics. All five classes' base spells, reskins included, each in its own colour:
+  - Mage and Dark Wizard: Meteor (its rock, beam, ring and sparks), Teleport, Ice Snake, Heal and the main attack beam. Orange and cyan for Mage, magenta for Dark Wizard.
+  - Warrior and Knight: Bash, Uppercut and War Scream. Steel and orange for Warrior, white and silver for Knight.
+  - Archer and Hunter: Arrow Storm, Arrow Bomb and Arrow Shield, and Hunter's Escape.
+  - Assassin and Ninja: Multihit, the Smoke Bomb, and Ninja's Spin Attack.
+  - Shaman and Skyseer: Totem (its ring lights the edge of the totem's area), Uproot, Aura (a ring of light that grows as its pellets fly out) and the main attack. Lime and green for Shaman, aqua and gold for Skyseer.
+  
+  Plain blade swipes, Charge, Dash, Haul and Archer's Escape are left alone. Spells are recognised by their pictures, so they keep working when Wynncraft renames its textures. Ability-tree variants of the spells aren't covered yet. Needs the Wynn-Photon mod, which tells the shader which models are spells.
+- A "Spells" page under the Wynn-Photon page:
+  - switch spell effects off, or only their lights (glow alone costs next to nothing);
+  - set their strength;
+  - switch off main attack lights and each class's lights (they still glow);
+  - limit how far away spells give light ("Spell Light Range", 48 blocks) and how many shine at once ("Max Spell Lights", 16).
+  
+  Lights fade out instead of vanishing with the spell. Spells further away fade out instead of blinking off.
+
+**Performance**
+- Spell lights are made for crowds: 16 lights cover about 10 players casting at once, and each light only costs the pixels near it. Tested in a full end-game raid on the default settings with no lag.
+
+**For developers**
+- The spell table is a data file, `wynn_photon/spells.txt`: adding a spell needs no Java. Spells have their own item IDs, 10128-10191 (64 kinds, 34 used), one per look (glow rule and light colour, in `include/misc/wynn_spells.glsl`).
+- Spell debug build: a `wynn-photon-spell-debug` file in the config folder logs every cast, captures the display entities that follow (named from the action bar's cast message, with the ability tree's unlocked nodes from Wynntils), and writes each capture as a replayable datapack function, in `wynn-photon-spells/` in the game folder. A `wynn-photon-spell-candidates` file instead only lights the table's candidates (parts found in the server pack but not yet seen cast), without logging. Without either file, none of this runs.
+- `tools/spell-survey/survey.py`: `report`, `frames`, `variants` and the ability-tree tracker `tree`. See "Survey tooling" and "Capture tooling" in `docs/research/wynn-spells.md`.
+- `testworld/spell_stress_test.txt` and the hidden option `WYNN_SPELL_STRESS_TEST` time the spell lights' worst case (see "The spell lights' cost" in `docs/DEVELOPMENT.md`).
+- Spell lights are part of Wynn-Photon, not WynnIris (decided 2026-12-01); `CLAUDE.md` and the scope docs have the exception.
+
 ## 0.10.3
 
 **Added**

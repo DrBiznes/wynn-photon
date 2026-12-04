@@ -75,7 +75,9 @@ world, which `installMapWorld` builds from a copy of the user's Wynncraft Voxy c
   `10067` (black, merged into `10066`) is the magma block, `10068` (brown, merged into `10070`) is the enchanting
   table, `10054` (the old enchanting table) is glowstone, `10098` is
   quartz, `10099` is the iron block, `10104` is unlit candle props and
-  `10105` is chests. A non-light Wynn ID that light should pass
+  `10105` is chests. `10128`-`10191` are item IDs, not blocks: spell kinds (34 used so far), which the mod tags spell models with
+  (`src/main/resources/wynn_photon/spells.txt`, `client/SpellTags.java`, `include/misc/wynn_spells.glsl`;
+  see `docs/research/wynn-spells.md`). A non-light Wynn ID that light should pass
   through must also be listed in `is_transparent_block` in `voxelization.glsl`, as `10104` is.
   Before taking another ID, check `block.properties`, `item.properties`,
   `light_colors.glsl` and `ph_lights.json`.
@@ -117,6 +119,18 @@ world, which `installMapWorld` builds from a copy of the user's Wynncraft Voxy c
   world time, so it is shared but never stutters. Whether a time slot holds a meteor is rolled there too, once a frame
   (`wynn_meteor_rolls_*`); the slot periods and lane offsets in `shaders.properties` must match those in
   `meteors.glsl`.
+- Spell lights (`docs/SPELL_LIGHTS_PLAN.md`; the 20 base spells released in 0.11.0, ability-tree variants still in
+  progress) are part of Wynn-Photon, decided 2026-12-01: they stay in
+  this mod and pack, and nothing is offered upstream to WynnIris. They are the one exception to "terrain only" that
+  reaches past the sky: spell models glow and give light, and the mod is a runtime mod for them (a client mixin every
+  frame, Iris reached by reflection). Photon's entity programs may carry the small spell additions in
+  `gbuffers_all_solid.vsh`, `gbuffers_all_translucent.vsh` and `include/vertex/utility.glsl`, and nothing else of
+  them changes; test every such edit with WynnIris running on live. The lights fade out through
+  `program/wynn_spell_fade.csh` (`deferred4_b` in each dimension) into `wynn_spell_hist_img`. Every spell light works
+  with and without Photonics. Playtests use the debug build (`config/wynn-photon-spell-debug`: captures and logs,
+  see "Capture tooling" in `docs/research/wynn-spells.md`, and `tools/spell-survey/survey.py`, whose `tree` command
+  builds the ability-tree tracker page); judge looks and frame rates with `config/wynn-photon-spell-candidates`
+  instead, which uses the `?` candidates without logging.
 - Every light change updates both the colored-light volume (`block.properties` + `light_colors.glsl`) and Photonics
   (`ph_lights.json`). Photonics' built-in defaults list `repeater`, `comparator`, `redstone_torch` and
   `enchanting_table` by name. To remove one of those lights, also add the block to the `"disabled"` override in

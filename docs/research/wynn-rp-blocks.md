@@ -82,6 +82,11 @@ programs as Iris compiles them. I read its source at commit `5bd60bc` ("release:
 6. **Gaps belong upstream.** WynnIris's emissive lifts albedo only, so the pixel is still lit by Photon's lighting
    and gets no bloom or light. Item *movements* are neutralised but not animated in shader-pack programs. Report
    both to WynnIris; don't fix them in Photon.
+7. **Exception: spell lights** (decided 2026-12-01). Spells are item models on display entities, so by rule 1 they
+   would be WynnIris's, but their glow and light are Wynn-Photon's own and nothing is sent upstream. The mod tags spell
+   models with item IDs 10128-10191; the pack adds small, self-contained spell code to Photon's entity vertex shaders
+   (against rule 3), away from WynnIris's anchors and tested with WynnIris on live. See
+   [wynn-spells.md](wynn-spells.md) and [SPELL_LIGHTS_PLAN.md](../SPELL_LIGHTS_PLAN.md).
 
 ## Photonics rules
 

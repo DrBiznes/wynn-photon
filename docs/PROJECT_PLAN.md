@@ -17,7 +17,10 @@ that, one small labelled patch at a time.
   Wynncraft's resource-pack shader effects into shader packs: glints, translucency, alpha-254/251 emissive and
   shadeless item pixels, skyboxes, skins, text effects and fog. Wynn-Photon changes blocks, block lights, block
   materials and Voxy. It doesn't touch Photon's entity, hand or text programs, colortex11-13, or the "photon" in the
-  pack name. See "Scope" in [research/wynn-rp-blocks.md](research/wynn-rp-blocks.md).
+  pack name. See "Scope" in [research/wynn-rp-blocks.md](research/wynn-rp-blocks.md). The exceptions are the sky
+  (see `CLAUDE.md`) and **spell lights**, which are Wynn-Photon's own (decided 2026-12-01, nothing goes upstream to
+  WynnIris): spell models glow and give light, through small additions to Photon's entity vertex shaders, tested
+  with WynnIris on live.
 - **Every light works with and without Photonics.** A light change updates both the colored-light volume
   (`block.properties` + `light_colors.glsl`) and Photonics (`ph_lights.json`). Removing a light that Photonics'
   defaults list, such as `comparator` or `repeater`, also needs a by-name entry in Photon's `"disabled"` override.
@@ -312,6 +315,14 @@ the base-pack scan, the error reports, settings migration, Iris selection and th
 - [x] Publishing workflow: `.github/workflows/publish.yml` publishes to Modrinth and CurseForge on a GitHub release.
 - [ ] Track new Photon releases (see "Updating to a new Photon release" in [DEVELOPMENT.md](DEVELOPMENT.md)).
 
+### 11. Spell lights (experimental, branch `experimental/spell-lights`)
+
+Spells glow and light up the world around them. Mage's Meteor works on live (2026-11-22), for the base class and
+Dark Wizard. All five classes' base spells and main attacks, base class and reskin, are surveyed and glow in the
+debug build (Mage and Warrior 2026-12-01, Archer, Assassin and Shaman 2026-12-02). Next: check them on live, promote the
+candidates and ship the first product, then much later every spell. It lives in Wynn-Photon, not WynnIris (decided 2026-12-01). The plan is in
+[SPELL_LIGHTS_PLAN.md](SPELL_LIGHTS_PLAN.md); the research is in [research/wynn-spells.md](research/wynn-spells.md).
+
 ## Brainstorm
 
 These ideas are not prioritized yet. Each one first needs checking against the actual pack.
@@ -343,8 +354,7 @@ item components or model ids. If not, those props can't get their own lights or 
 
 **Entities and NPCs.** *(WynnIris's area.)* Use `entity.properties` for things like glowing eyes or lanterns that mobs and NPCs carry.
 
-**Spell and particle light.** Spells could light their surroundings. This is hard and may need mod-side support;
-WynnIris might be a better home for it.
+**Spell and particle light.** *(Prototyped: Meteor works on live. Now step 11, see [SPELL_LIGHTS_PLAN.md](SPELL_LIGHTS_PLAN.md).)* Spells could light their surroundings. It needs mod-side support: the mod tags spell models by their textures.
 
 **Voxy LODs.** *(Surveyed: materials apply at LOD, but LODs have no colored light. Fix the unsigned wrap.)* Photon has Voxy shaders (`voxy_opaque.glsl`, `voxy.json`). Make sure material and light changes also
 apply to distant terrain, so lights don't pop in or change at the LOD boundary.

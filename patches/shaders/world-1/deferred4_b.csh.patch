@@ -1,0 +1,7 @@
+--- /dev/null
++++ b/shaders/world-1/deferred4_b.csh
+@@ -1,0 +1,4 @@
++#version 430 compatibility
++#define WORLD_NETHER
++// Wynn-Photon: spell light fading, before deferred shading (see the program)
++#include "/program/wynn_spell_fade.csh"

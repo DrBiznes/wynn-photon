@@ -119,6 +119,20 @@ report, at 1600x900:
 - On Windows, `gradlew.bat` breaks a `-Ponly` regex that holds `|`. Set it as an environment variable instead:
   `ORG_GRADLE_PROJECT_only='sun_close__(noon|sunset)' gradlew skyTest` (Git Bash).
 
+### The spell lights' cost
+
+`gradlew lightTest -Pcases=testworld/spell_stress_test.txt -Pframes=300` times the spell lights' worst case. The
+hidden option `WYNN_SPELL_STRESS_TEST` (on no settings page) makes the fade pass fill every light slot with a light
+around the camera, two of them rings, so every pixel in view is within reach of nearly all of them; the sets shoot 8,
+16 and 32 lights against spell lights off and on with no spells. It times deferred shading's side only: the vertex
+side (atomics per spell vertex) needs real spells, so check crowds on live. The target is 10 players casting (see
+"Settings and cost" in `SPELL_LIGHTS_PLAN.md`).
+
+First run (2026-12-02, the user's PC, 1600x900): every set took 2.3 to 3.4 ms a frame, 32 lights included, and the
+same set shot twice drifted by 0.7 ms, so the cost was below the noise. Run more frames, or a heavier spot, to see it
+on a fast GPU. On live the same day, a full end-game raid had no lag, but most of its spells were ability-tree
+variants with no light yet, so repeat that once they are in.
+
 ### Updating to a new Photon release
 
 1. Make sure `work/` is saved (`gradlew makePatches`), then update `photon_pack_name`, `photon_display_name`,

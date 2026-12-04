@@ -1,0 +1,285 @@
+# Wynn-Photon spell table (see docs/research/wynn-spells.md).
+#
+# Which textures are Wynncraft spell models, and which spell kind each one is. When the mod sees one of these textures
+# on an item model, it hands the shader pack the kind's item ID instead of the item's own, and the pack gives the model
+# the kind's glow and light. A kind is a look, not a spell: one glow rule and one light colour, which several spells
+# can share. The kinds' glow rules and lights are in the pack, in include/misc/wynn_spells.glsl.
+#
+#   <item ID> sprite <texture name> <comment>   a texture by its name: Wynncraft's named ones (wynn/spell/...)
+#   <item ID> pixels <hash> <comment>           a texture by a CRC-32 of its pixels, for Wynncraft's hashed texture
+#                                               names (item/w<n>), which change every release. The spell debug log
+#                                               prints each texture's hash
+#   ? <item ID> ...                             a candidate: only used with the spell debug file
+#                                               (config/wynn-photon-spell-debug) or the candidates file
+#                                               (config/wynn-photon-spell-candidates), for a playtest to confirm
+#
+# Item IDs are 10128-10191; the kind is the ID minus 10128. The comment is the spell, for the debug log, and the texture
+# name it had in the server pack the hash was taken from (Wynncraft's 2026-11-21 pack unless it says otherwise).
+
+# Kind 0: Meteor's named model, orange fire. In the pack, but not drawn for Mage on live
+10128 sprite wynn/spell/meteor_0_a  Meteor (named model), orange fire
+# Kind 1: Meteor's named model, purple fire. In the pack, but which class or archetype draws it isn't known yet
+10129 sprite wynn/spell/meteor_1_a  Meteor (named model), purple fire
+
+# Kind 2: Mage's Meteor, a rig of four oak_boat parts (custom_model_data 20388-20391), orange fire. The same rig as
+# Dark Wizard's below, which was confirmed on live
+10130 pixels 57f6d84a  Mage Meteor (item/w4981932695371552278)
+# Kind 3: Dark Wizard's Meteor, the same rig (20392-20395), magenta fire. Confirmed on live
+10131 pixels 09101c92  Dark Wizard Meteor (item/w-672617585612035381)
+
+# The Meteor's other parts, next to its rig (playtest 2026-12-01): sparks (20400-20409) and a ring (20411/20413), and
+# the beam (20450/20451) marking the target. Candidates (lines starting with ?, debug only) are parts found in the
+# server pack but not yet seen cast, a pair of the same rig in Mage's and Dark Wizard's colours each: a fire trail
+# (20396/20398) and squares (20424-20449). custom_model_data in brackets
+? 10134 pixels 1c49a823  Mage Meteor? trail (item/w227773911180643367) [20396-20397]
+? 10133 pixels 5848b31e  Dark Wizard Meteor? trail (item/w1874004427642411122) [20398-20399]
+10134 pixels 93b5cd94  Mage Meteor sparks, frame 1 (item/w-3649587352349722165) [20400-20409]
+10133 pixels 14426715  Dark Wizard Meteor sparks, frame 1 (item/w8271130531711112748) [20400-20409]
+10134 pixels 8d5e2f24  Mage Meteor ring, frame 1 (item/w7789082004905260648) [20411-20412]
+10133 pixels 9bcf618e  Dark Wizard Meteor ring (item/w-3022664126527969947) [20413-20414]
+# The Meteor's sparks and Mage's ring are flipbooks like Heal (playtest 2026-12-01): +65536 per tick, a texture per
+# frame. The sparks' first frames are the lines above
+10134 pixels 8f12ed4c  Mage Meteor sparks, frame 2 (item/w5760605778351216698)
+10134 pixels 82b711e2  Mage Meteor sparks, frame 3 (item/w-703682659805593684)
+10134 pixels f687a25d  Mage Meteor sparks, frame 4 (item/w4283783231132260330)
+10134 pixels bae8f06a  Mage Meteor sparks, frame 5 (item/w-8325906231652971146)
+10134 pixels 63fd4287  Mage Meteor sparks, frame 6 (item/w8826810595594389549)
+10134 pixels 4752cb8c  Mage Meteor sparks, frame 7 (item/w1062693303401020507)
+10134 pixels 1da0b1c7  Mage Meteor sparks, frame 8 (item/w4394118447890184618)
+10134 pixels a8b79f77  Mage Meteor sparks, frame 9 (item/w5652387102702695611)
+10133 pixels 24526d5f  Dark Wizard Meteor sparks, frame 2 (item/w3044909226969806460)
+10133 pixels b4d03142  Dark Wizard Meteor sparks, frame 3 (item/w1431705392199406112)
+10133 pixels 7ed0fde0  Dark Wizard Meteor sparks, frame 4 (item/w5861972640034896453)
+10133 pixels bfa0fb1e  Dark Wizard Meteor sparks, frame 5 (item/w6644677721890058583)
+10133 pixels 449c1f77  Dark Wizard Meteor sparks, frame 6 (item/w-379067617738733962)
+10133 pixels b8fa94d1  Dark Wizard Meteor sparks, frame 7 (item/w-5769016544270152986)
+10133 pixels 46c834ed  Dark Wizard Meteor sparks, frame 8 (item/w878598448025882884)
+10133 pixels 3a627523  Dark Wizard Meteor sparks, frame 9 (item/w-260198031008756224)
+10134 pixels 4ffa62db  Mage Meteor ring, frame 2 (item/w-4095592590273349874)
+10134 pixels b17ed73b  Mage Meteor ring, frame 3 (item/w-1613804554463736779)
+10134 pixels abcc93e6  Mage Meteor ring, frame 4 (item/w-1672614461579201709)
+10134 pixels 2f64cbea  Mage Meteor ring, frame 5 (item/w-363912824735564090)
+10134 pixels 3cc7e930  Mage Meteor ring, frame 6 (item/w9062774420095677687)
+10134 pixels f33355ea  Mage Meteor ring, frame 7 (item/w7115958360393030290)
+10134 pixels 8ef13833  Mage Meteor ring, frame 8 (item/w6564436252139927592)
+10134 pixels 1f722019  Mage Meteor ring, frame 9 (item/w3842148592035921675)
+10134 pixels b3264a88  Mage Meteor ring, frame 10 (item/w6614094603409415645)
+10134 pixels fcd7b1f8  Mage Meteor ring, frame 11 (item/w8809944234015360090)
+? 10134 pixels 23f92cf5  Mage Meteor? squares (item/w4157175555459561993) [20424-20449]
+? 10133 pixels d5121c68  Dark Wizard Meteor? squares (item/w1500737648895922699) [20424-20449]
+10134 pixels 497c31e3  Mage Meteor beam (item/w3078232694307518545) [20450]
+10133 pixels 5e242fd0  Dark Wizard Meteor beam (item/w-6338383348428425739) [20451]
+# Teleport (playtest 2026-12-01): a line of short-lived parts, five models (Mage 32995-32999, Dark Wizard 33000-33004
+# in the 2026-11-23 pack). Kinds of their own: a dim light that fades out slowly, as the line vanishes at once
+10135 pixels e309127f  Mage Teleport (item/w8482020955053293757)
+10136 pixels 27f8b6c3  Dark Wizard Teleport (item/w1184845844033314188)
+# Candidates: Heal or Teleport? A cross and a streak, not yet seen cast
+# The main attack (playtest 2026-12-01): a beam, one model stretched along the shot (Mage 32167, Dark Wizard 32168 in the
+# 2026-11-23 pack), there and gone in a blink like Teleport, so it shares Teleport's dim, slowly fading light
+10160 pixels 51f5b598  Mage main attack beam (item/w-149307511030795652)
+10161 pixels 03586bff  Dark Wizard main attack beam (item/w5890375669862315721)
+? 10132 pixels 664be6c8  Mage Heal? cross (item/w-4588004333971226406) [32175-32176]
+? 10133 pixels 06a944b5  Dark Wizard Heal? cross (item/w5053259520052321990) [32175-32176]
+# Ice Snake (playtest 2026-12-01): pairs of ice shards facing the camera, each pair gone after 0.6 s, nine models (Mage
+# 18072-18080, Dark Wizard 18081-18089 in the 2026-11-23 pack)
+10132 pixels d4507c03  Mage Ice Snake (item/w1206912931366766147)
+10133 pixels 0939dd86  Dark Wizard Ice Snake (item/w5260008808884117306)
+? 10134 pixels 48e3caf6  Mage spell? streak (item/w35896950026049346) [23957-23966]
+? 10133 pixels 850f6d3d  Dark Wizard spell? streak (item/w-6306871503108771537) [23957-23966]
+# Heal (playtest 2026-12-01): a rune circle 10 blocks wide on the caster, then smaller rings rising, 19 models (Mage
+# 13609-13627, Dark Wizard 13628-13646 in the 2026-11-23 pack). A flipbook: every tick the server adds 65536 to each
+# part's custom_model_data, which picks a model with the next frame's texture, seven frames in all. Every frame needs
+# its own line, or the light lasts one tick
+10132 pixels 210c6694  Mage Heal, frame 1 (item/w-2229961016400787853)
+10132 pixels 7f92c6dc  Mage Heal, frame 2 (item/w7311287144143499129)
+10132 pixels b64292d7  Mage Heal, frame 3 (item/w8432085139361948008)
+10132 pixels b1595a0e  Mage Heal, frame 4 (item/w-3102769611789461584)
+10132 pixels 58a5c0dd  Mage Heal, frame 5 (item/w-4747874015082619325)
+10132 pixels 2b587123  Mage Heal, frame 6 (item/w2201715119746061488)
+10132 pixels b1cffab9  Mage Heal, frame 7 (item/w4304859121556811585)
+10133 pixels 2eec6036  Dark Wizard Heal, frame 1 (item/w-8628475040628661199)
+10133 pixels ea63265d  Dark Wizard Heal, frame 2 (item/w-2226205073043140746)
+10133 pixels 5f3e5cac  Dark Wizard Heal, frame 3 (item/w7665994969689421279)
+10133 pixels 01674440  Dark Wizard Heal, frame 4 (item/w-8462120834228553864)
+10133 pixels cd1c764e  Dark Wizard Heal, frame 5 (item/w-2426951755209662191)
+10133 pixels 4fe4e633  Dark Wizard Heal, frame 6 (item/w7608879701019251607)
+10133 pixels 7f9efd75  Dark Wizard Heal, frame 7 (item/w6547246207612920394)
+
+# Warrior and Knight (playtest 2026-12-01, the 2026-11-23 pack). Every part is a flipbook, +65536 per tick, a texture
+# per frame, and gone within half a second, so every kind here fades out over 0.7 s. Knight has models of its own
+# (Warrior's + 4, or + 9 for War Scream); each model names both textures and the class picks one.
+# Charge draws no models and the main attack (31384, a sword swipe) is left out on purpose
+# Bash: rig of 4 models, Warrior 4248-4251, Knight 4252-4255, 8 frames
+10137 pixels d7978eeb  Warrior Bash, frame 1 (item/w3434503289712383285)
+10137 pixels 1fcd5863  Warrior Bash, frame 2 (item/w3699783709036927444)
+10137 pixels ff9f1cbb  Warrior Bash, frame 3 (item/w6177002674741403695)
+10137 pixels da950466  Warrior Bash, frame 4 (item/w8036652995611867736)
+10137 pixels 74a2875f  Warrior Bash, frame 5 (item/w6800365108356300550)
+10137 pixels 733e3b65  Warrior Bash, frame 6 (item/w-7607528076898807310)
+10137 pixels b9ec64ee  Warrior Bash, frame 7 (item/w-520963292420570050)
+10137 pixels 748e409b  Warrior Bash, frame 8 (item/w-5243784158805479192)
+10138 pixels 5434be29  Knight Bash, frame 1 (item/w1993735041149804560)
+10138 pixels 44bf839f  Knight Bash, frame 2 (item/w-5145459408640021484)
+10138 pixels 76c03dc0  Knight Bash, frame 3 (item/w-2779633453515995017)
+10138 pixels 2aa70a7e  Knight Bash, frame 4 (item/w8768326508211226564)
+10138 pixels 67585d07  Knight Bash, frame 5 (item/w-7120920633654929835)
+10138 pixels b734eb53  Knight Bash, frame 6 (item/w-8094891433271300285)
+10138 pixels e4095e66  Knight Bash, frame 7 (item/w1572778817390287763)
+10138 pixels 87d22bb8  Knight Bash, frame 8 (item/w1382176910736755755)
+# Uppercut: rig of 4 models, Warrior 34596-34599, Knight 34600-34603, 7 frames
+10137 pixels 3310d117  Warrior Uppercut, frame 1 (item/w-3718149314487175936)
+10137 pixels cca22a44  Warrior Uppercut, frame 2 (item/w-7283897935334384214)
+10137 pixels 7ec43693  Warrior Uppercut, frame 3 (item/w-3367492779034678714)
+10137 pixels 4d751634  Warrior Uppercut, frame 4 (item/w3183489321951888812)
+10137 pixels 0bb2f1c1  Warrior Uppercut, frame 5 (item/w788841790608712618)
+10137 pixels f4af15b7  Warrior Uppercut, frame 6 (item/w-6979391582683237822)
+10137 pixels 08fecad4  Warrior Uppercut, frame 7 (item/w-9053744563462968699)
+10138 pixels 8c441faf  Knight Uppercut, frame 1 (item/w3890741994214067057)
+10138 pixels 4e98d6a2  Knight Uppercut, frame 2 (item/w1791237280951890844)
+10138 pixels 1d510fbc  Knight Uppercut, frame 3 (item/w-3548384424679396410)
+10138 pixels fbb45588  Knight Uppercut, frame 4 (item/w-2103211619799208914)
+10138 pixels 07254c7c  Knight Uppercut, frame 5 (item/w7195060743060666500)
+10138 pixels 2f319aa7  Knight Uppercut, frame 6 (item/w-8746455706008330458)
+10138 pixels 488138a6  Knight Uppercut, frame 7 (item/w5119989412269876148)
+# War Scream: a ring of 9 models, Warrior 35081-35089, Knight 35090-35098, 9 frames
+10139 pixels f385832c  Warrior War Scream, frame 1 (item/w-4251055114948363812)
+10139 pixels 9c402298  Warrior War Scream, frame 2 (item/w3444663072703180429)
+10139 pixels ff105105  Warrior War Scream, frame 3 (item/w-9135667457775668498)
+10139 pixels 889bbb0f  Warrior War Scream, frame 4 (item/w1510013798011153365)
+10139 pixels a93489d5  Warrior War Scream, frame 5 (item/w-64855240031923191)
+10139 pixels 3f98eae3  Warrior War Scream, frame 6 (item/w3490751496072405444)
+10139 pixels 814b454c  Warrior War Scream, frame 7 (item/w-7097786350727459883)
+10139 pixels 270b36bd  Warrior War Scream, frame 8 (item/w-5040238460854836676)
+10139 pixels 47050696  Warrior War Scream, frame 9 (item/w5507513583684758259)
+10140 pixels 5bc3fbfe  Knight War Scream, frame 1 (item/w-5866062416012095447)
+10140 pixels 186d4659  Knight War Scream, frame 2 (item/w-6479744189232550849)
+10140 pixels 043e0cbb  Knight War Scream, frame 3 (item/w-5623262939013578829)
+10140 pixels 59b5b822  Knight War Scream, frame 4 (item/w-6814026848903772658)
+10140 pixels 00e77a23  Knight War Scream, frame 5 (item/w-8541715248581909991)
+10140 pixels 83d8124e  Knight War Scream, frame 6 (item/w1249043258432966468)
+10140 pixels b1a970dc  Knight War Scream, frame 7 (item/w2402526720862225423)
+10140 pixels 608a9500  Knight War Scream, frame 8 (item/w-98880458593717452)
+10140 pixels b0ac4a4b  Knight War Scream, frame 9 (item/w-1491548782232522704)
+
+# Archer and Hunter (playtest 2026-12-02, the 2026-11-23 pack). Wynntils names Hunter's casts "Archer (base)", so the
+# captures were told apart by their textures. Arrow Storm's models are shared: each names Archer's texture first and
+# Hunter's second, and the class picks one. Arrow Bomb, Arrow Shield and Escape have models of their own for Hunter
+# (Archer's + 1, + 4, + 3). The main attack draws no models, and Archer's Escape is left out on purpose
+# Arrow Storm: a ring of 17 models around the caster, 1594-1610 for both, 14 frames, 0.7 s
+10141 pixels 0330b9ce  Archer Arrow Storm, frame 1 (item/w1772571683114908879)
+10141 pixels c6cd484b  Archer Arrow Storm, frame 2 (item/w-4352956578538052606)
+10141 pixels 705578c0  Archer Arrow Storm, frame 3 (item/w-6832389667775080242)
+10141 pixels c8a8f5d5  Archer Arrow Storm, frame 4 (item/w6987410147370672947)
+10141 pixels 4d069cc0  Archer Arrow Storm, frame 5 (item/w-6338438784118957484)
+10141 pixels 07f5a02c  Archer Arrow Storm, frame 6 (item/w-6467440068026328751)
+10141 pixels 59cf5460  Archer Arrow Storm, frame 7 (item/w-7462235309350208640)
+10141 pixels bfa8f26d  Archer Arrow Storm, frame 8 (item/w4732911295526719916)
+10141 pixels ceab895f  Archer Arrow Storm, frame 9 (item/w-6942606907572698000)
+10141 pixels 15560da7  Archer Arrow Storm, frame 10 (item/w8303579466401169622)
+10141 pixels 38f21273  Archer Arrow Storm, frame 11 (item/w7698862965912078332)
+10141 pixels 975e6c29  Archer Arrow Storm, frame 12 (item/w-1634535368574563867)
+10141 pixels a298b406  Archer Arrow Storm, frame 13 (item/w-7943124883735698474)
+10141 pixels ec21acdf  Archer Arrow Storm, frame 14 (item/w1558578442735566846)
+10142 pixels 9c0f28f9  Hunter Arrow Storm, frame 1 (item/w8754072947857151730)
+10142 pixels cd8e34a5  Hunter Arrow Storm, frame 2 (item/w-4243266451364199694)
+10142 pixels 84b76678  Hunter Arrow Storm, frame 3 (item/w-1911729869205044063)
+10142 pixels 00f329a6  Hunter Arrow Storm, frame 4 (item/w-862411803312457733)
+10142 pixels 8b46486b  Hunter Arrow Storm, frame 5 (item/w-4463215942080324194)
+10142 pixels 2564e7ef  Hunter Arrow Storm, frame 6 (item/w2785834672312206809)
+10142 pixels 57db317f  Hunter Arrow Storm, frame 7 (item/w7132913177958340491)
+10142 pixels e8714850  Hunter Arrow Storm, frame 8 (item/w5000139501362029744)
+10142 pixels c691248d  Hunter Arrow Storm, frame 9 (item/w1601021292600623092)
+10142 pixels 606a98ab  Hunter Arrow Storm, frame 10 (item/w7485169029493586386)
+10142 pixels 738b945f  Hunter Arrow Storm, frame 11 (item/w-5129303702545893336)
+10142 pixels 844b4c23  Hunter Arrow Storm, frame 12 (item/w-5674725890036101752)
+10142 pixels 1e89c20e  Hunter Arrow Storm, frame 13 (item/w976409005242471812)
+10142 pixels 4327448a  Hunter Arrow Storm, frame 14 (item/w9009621294472016756)
+# Arrow Shield: 12 arrows (3 each of 4 models) circling the caster for a few seconds, one animated texture each,
+# Archer 1586-1589, Hunter 1590-1593
+10143 pixels 14cf7238  Archer Arrow Shield (item/w-212370115370377333)
+10142 pixels f4366019  Hunter Arrow Shield (item/w-7929464924076394055)
+# Arrow Bomb: one blast facing the camera at the target, Archer 1578, Hunter 1579, 9 frames
+10144 pixels 8885d1b3  Archer Arrow Bomb, frame 1 (item/w-2950020181494816184)
+10144 pixels 00cfa399  Archer Arrow Bomb, frame 2 (item/w-7476188315710151311)
+10144 pixels d0cae7b7  Archer Arrow Bomb, frame 3 (item/w-4302417765793960347)
+10144 pixels dfde6858  Archer Arrow Bomb, frame 4 (item/w-7940678933025205506)
+10144 pixels 19d3b4ef  Archer Arrow Bomb, frame 5 (item/w-6574886370506273301)
+10144 pixels 60ae2b0e  Archer Arrow Bomb, frame 6 (item/w4297757445992181151)
+10144 pixels 55b431ab  Archer Arrow Bomb, frame 7 (item/w2390764144061761030)
+10144 pixels 06318593  Archer Arrow Bomb, frame 8 (item/w7965219350757043805)
+10144 pixels d17a2425  Archer Arrow Bomb, frame 9 (item/w1367304480559940968)
+10145 pixels 385322f9  Hunter Arrow Bomb, frame 1 (item/w-1190900557576197516)
+10145 pixels 9786a030  Hunter Arrow Bomb, frame 2 (item/w8906622737149906685)
+10145 pixels 18420405  Hunter Arrow Bomb, frame 3 (item/w2248570591169363163)
+10145 pixels a581aec1  Hunter Arrow Bomb, frame 4 (item/w5550047302615839435)
+10145 pixels 7d615762  Hunter Arrow Bomb, frame 5 (item/w-4220216777000547976)
+10145 pixels ff012c44  Hunter Arrow Bomb, frame 6 (item/w-1839694082194668081)
+10145 pixels 6199aa02  Hunter Arrow Bomb, frame 7 (item/w-2487945416788084398)
+10145 pixels d196e869  Hunter Arrow Bomb, frame 8 (item/w-7667791824883624445)
+10145 pixels ebb4e73e  Hunter Arrow Bomb, frame 9 (item/w-8590119740081076677)
+# Escape: 3 models, Hunter 9565-9567 (Archer's are 9562-9564), 6 frames
+10146 pixels fea56b42  Hunter Escape, frame 1 (item/w-5267715179818891661)
+10146 pixels 5773243f  Hunter Escape, frame 2 (item/w-941018030079591428)
+10146 pixels 0645bf08  Hunter Escape, frame 3 (item/w8292467517317827392)
+10146 pixels 6ed8e667  Hunter Escape, frame 4 (item/w-6022577230964563887)
+10146 pixels db8e268f  Hunter Escape, frame 5 (item/w-4876739655705068489)
+10146 pixels 0b4909a8  Hunter Escape, frame 6 (item/w-9051724851065631556)
+
+# Assassin and Ninja (playtest 2026-12-02, the 2026-11-23 pack). Ninja has models of its own (Assassin's + 1, or + 6
+# for the Smoke Bomb), and each Spin Attack, Multihit and main attack model names Assassin's texture first and
+# Ninja's second, and the class picks one. Dash draws no models; the main attack (7983/7984, small pale or grey
+# slashes) and Assassin's Spin Attack are left out on purpose, as plain blade swipes
+# Spin Attack: one model, Assassin 31944, Ninja 31945, 8 frames. Ninja only, and only its first frame on purpose: a
+# light that blinks on and fades fast suits its dark and light slash (the user's call)
+10147 pixels 25a5aec7  Ninja Spin Attack, first frame only (item/w-7786348572118214860)
+# Multihit: one model, Assassin 21109, Ninja 21110, 6 frames
+10148 pixels 608102aa  Assassin Multihit, frame 1 (item/w5027407910404392150)
+10148 pixels 505ba1a4  Assassin Multihit, frame 2 (item/w2558437139705034986)
+10148 pixels 6bd0fc18  Assassin Multihit, frame 3 (item/w6488803776181001377)
+10148 pixels 9d6b5eec  Assassin Multihit, frame 4 (item/w4893941276840387371)
+10148 pixels ab19d5fa  Assassin Multihit, frame 5 (item/w993285728259616682)
+10148 pixels 161b0762  Assassin Multihit, frame 6 (item/w288122635443869686)
+10149 pixels b96ac22d  Ninja Multihit, frame 1 (item/w-4139084261478277585)
+10149 pixels 9a932dcf  Ninja Multihit, frame 2 (item/w-2424758623945092349)
+10149 pixels 45e533ba  Ninja Multihit, frame 3 (item/w-286309870827440093)
+10149 pixels d86b2956  Ninja Multihit, frame 4 (item/w1068793053367861909)
+10149 pixels 2c4513a5  Ninja Multihit, frame 5 (item/w8133585394939940770)
+10149 pixels 721a29c2  Ninja Multihit, frame 6 (item/w-7365566560581065803)
+# Smoke Bomb: a bomb of 3 models thrown at the target, one texture each class, Assassin 30949-30951, Ninja 30955-30957
+10150 pixels 7ed386a5  Assassin Smoke Bomb (item/w1498636826525986879)
+10151 pixels c79ab311  Ninja Smoke Bomb (item/w8038943849835962939)
+
+# Shaman and Skyseer (playtest 2026-12-02, the 2026-11-23 pack). Skyseer has models of its own (Shaman's + 1 for the
+# Totem's ring and arcs, + 9 for Aura, + 4 for the main attack, + 39 for Uproot), and the Aura, main attack and Uproot
+# models each name several textures, and the class picks one. Haul draws no models; the Totem's carved wooden body
+# (33751/33752) is left out, and so is its green landing burst (33755-33763, 13 frames), which both classes draw with
+# the same texture
+# Totem: a ring on the ground 25 blocks wide, Shaman 33716-33717, Skyseer 33720-33721, and arcs rising around the totem
+# (one animated texture), Shaman 33722-33736 (even), Skyseer 33723-33737 (odd), there for the totem's 8.5 s. The ring
+# lights its edge (a ring light, kinds 29 and 30), the arcs only glow (kind 24, both classes), and the middle is left
+# to Aura and Uproot (the user's call)
+10157 pixels 7b8aec28  Shaman Totem ring (item/w-2353597207676202263)
+10158 pixels c6b86681  Skyseer Totem ring (item/w-1127107170803695582)
+10152 pixels e994a036  Shaman Totem arcs, glow only (item/w3055463582689440975)
+10152 pixels 194377cc  Skyseer Totem arcs, glow only (item/w-8721935268895929498)
+# Uproot: a burst of 39 parts at the target, Shaman 34614-34652, Skyseer 34653-34691, 5 frames (the path on the way
+# there is particles). Shaman's has a kind of its own (Aura's green, but a point light), Skyseer's shares Hunter's
+# Arrow Bomb cyan
+10159 pixels 8b58907a  Shaman Uproot, frame 1 (item/w-7640741498025003708)
+10159 pixels 4d6972ee  Shaman Uproot, frame 2 (item/w2521343106741303943)
+10159 pixels 4d51f1d9  Shaman Uproot, frame 3 (item/w-7317247257759311195)
+10159 pixels 727ab3f7  Shaman Uproot, frame 4 (item/w1434108260410935765)
+10159 pixels 67407d62  Shaman Uproot, frame 5 (item/w-2315635001577593031)
+10145 pixels b5785d82  Skyseer Uproot, frame 1 (item/w-4885456478800833983)
+10145 pixels 0a9a1001  Skyseer Uproot, frame 2 (item/w-3739976103755844326)
+10145 pixels fad34404  Skyseer Uproot, frame 3 (item/w1064148653694152775)
+10145 pixels 5d0298a2  Skyseer Uproot, frame 4 (item/w1037849292380154302)
+10145 pixels 3a0ea6fa  Skyseer Uproot, frame 5 (item/w3152635832912649807)
+# Aura: 15 pellets a cast (3 stretched parts each) flying out from the totem together, Shaman 1835-1837, Skyseer
+# 1844-1846, from 1.7 to 16 blocks in 1.3 s. A ring light that grows with them. The models name two more colours
+# (1838 lavender, 1841 red), not seen cast
+10153 pixels 6652f6e1  Shaman Aura (item/w3821333866154583221)
+10154 pixels 5cee76a5  Skyseer Aura (item/w-194120774618698895)
+# Main attack: a thin line a hit, Shaman 28886-28889, Skyseer 28890-28893, about 1 s
+10155 pixels abb2a7fe  Shaman main attack (item/w5991923234152479255)
+10156 pixels 32d01007  Skyseer main attack (item/w-1963159380455911548)

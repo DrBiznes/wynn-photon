@@ -105,6 +105,57 @@ class PatchedPackConsistencyTest {
 		assertTrue(duplicates.isEmpty(), "block entries on more than one line: " + duplicates);
 	}
 
+	/**
+	 * Experimental spell lights: the spell table's item ID range is the shader's (wynn_spells.glsl), no block, item or
+	 * entity uses it, and every kind the table uses is defined in the shader, with a glow or a light.
+	 */
+	@Test
+	void spellKindsMatchTheShader() throws IOException {
+		String spells = Files.readString(shaders.resolve("include/misc/wynn_spells.glsl"));
+		assertTrue(spells.contains("const uint wynn_spell_first = " + (SpellTable.FIRST_ID - 10000) + "u;"));
+		assertTrue(spells.contains("const int wynn_spell_ids = " + (SpellTable.LAST_ID - SpellTable.FIRST_ID + 1)
+				+ ";"));
+		Matcher kindCount = Pattern.compile("const int wynn_spell_kinds = (\\d+);").matcher(spells);
+		assertTrue(kindCount.find());
+		int kinds = Integer.parseInt(kindCount.group(1));
+		for (String file : List.of("block.properties", "item.properties", "entity.properties")) {
+			Matcher m = Pattern.compile("(?m)^\\w+\\.(\\d+)\\s*=").matcher(Files.readString(shaders.resolve(file)));
+			while (m.find()) {
+				int id = Integer.parseInt(m.group(1));
+				assertFalse(SpellTable.FIRST_ID <= id && id <= SpellTable.LAST_ID, file + " uses spell ID " + id);
+			}
+		}
+		float[] glow = floatArray(spells, "wynn_spell_glow_strength");
+		float[] light = floatArray(spells, "wynn_spell_light_strength");
+		assertEquals(kinds, glow.length);
+		assertEquals(kinds, light.length);
+		assertEquals(kinds, floatArray(spells, "wynn_spell_light_fade").length);
+		SpellTable table = SpellTable.loadFromClasspath(true);
+		List<SpellTable.Entry> entries = new ArrayList<>(table.sprites().values());
+		entries.addAll(table.pixels().values());
+		assertFalse(entries.isEmpty());
+		for (SpellTable.Entry entry : entries) {
+			int kind = entry.id() - SpellTable.FIRST_ID;
+			assertTrue(kind < kinds, "spell kind " + kind + " (" + entry.name() + ") isn't defined in wynn_spells.glsl");
+			assertTrue(glow[kind] > 0 || light[kind] > 0, "spell kind " + kind + " (" + entry.name()
+					+ ") has no glow or light in wynn_spells.glsl");
+		}
+	}
+
+	/** The numbers of a GLSL {@code float[](...)} constant, comments skipped. */
+	private static float[] floatArray(String glsl, String name) {
+		int start = glsl.indexOf(name + " = float[](");
+		assertTrue(start >= 0, name + " not found");
+		String body = glsl.substring(glsl.indexOf('(', start) + 1, glsl.indexOf(");", start))
+				.replaceAll("//[^\\n]*", "");
+		String[] parts = body.split(",");
+		float[] values = new float[parts.length];
+		for (int i = 0; i < parts.length; i++) {
+			values[i] = Float.parseFloat(parts[i].strip());
+		}
+		return values;
+	}
+
 	@Test
 	void wynnBlocksSitWhereTheChangelogSays() {
 		assertTrue(blockIds.get(10079).contains("redstone_torch:lit=true"));
@@ -151,8 +202,24 @@ class PatchedPackConsistencyTest {
 		List<String> sliderList = List.of(sliders.group(1).trim().split("\\s+"));
 		assertTrue(lang.contains("screen.wynn_photon "), "page title in en_US.lang");
 		List<String> problems = new ArrayList<>();
-		for (String option : page.group(1).trim().split("\\s+")) {
+		List<String> options = new ArrayList<>(List.of(page.group(1).trim().split("\\s+")));
+		for (int i = 0; i < options.size(); i++) {
+			String option = options.get(i);
 			if (option.startsWith("<")) {
+				continue;
+			}
+			if (option.startsWith("[")) {
+				// A sub-page: its title, and its options checked like the page's
+				String name = option.substring(1, option.length() - 1);
+				Matcher sub = Pattern.compile("(?m)^screen\\." + name + "\\s*=(.*)$").matcher(properties);
+				if (sub.find()) {
+					options.addAll(List.of(sub.group(1).trim().split("\\s+")));
+				} else {
+					problems.add("screen." + name + " not defined");
+				}
+				if (!lang.contains("screen." + name + " ")) {
+					problems.add("screen." + name + " not in en_US.lang");
+				}
 				continue;
 			}
 			if (!Pattern.compile("(?m)^\\s*(//)?#define " + option + "\\b").matcher(settings).find()) {

@@ -1,0 +1,610 @@
+--- /dev/null
++++ b/shaders/include/misc/wynn_spells.glsl
+@@ -1,0 +1,607 @@
++#if !defined INCLUDE_MISC_WYNN_SPELLS
++#define INCLUDE_MISC_WYNN_SPELLS
++
++// Wynn-Photon: Wynncraft spell lights.
++//
++// Wynncraft draws its spells as item models on display entities. The
++// Wynn-Photon mod recognises a spell model by its texture (its name, or a hash
++// of its pixels for Wynncraft's hashed textures) and hands the shader the
++// spell's own item ID (currentRenderedItemId) instead of the item it is drawn
++// on (a potion or an oak boat). Without the mod no model carries these IDs, so
++// nothing here does anything.
++//
++// - Surfaces: each spell kind has a glow rule, a cut on saturation and
++//   lightness that picks its fire, cracks or energy out of its rock or metal
++//   (applied in material.glsl).
++// - Light: every spell vertex the entity programs draw adds its position to
++//   one of wynn_spell_slots slots of wynn_spell_img, a tiny image Iris clears
++//   every frame. The slot is picked from the spell kind and a coarse world
++//   cell, so two casts apart get lights of their own. Deferred shading takes
++//   each slot's average as a point light, like the player light, after
++//   merging same-kind slots that are close (one spell across a cell edge). It
++//   casts no shadows.
++// - Cost: the entity programs do a few atomics per spell vertex, within
++//   WYNN_SPELL_RANGE of the camera only. The fade pass, once a frame, fades
++//   and merges the slots into a short list of lights (wynn_spell_light_img),
++//   so deferred shading only loops over that list, and a pixel farther than a
++//   light's reach pays one distance test for it. WYNN_SPELL_STRESS_TEST fills
++//   the list, the worst case, for measuring.
++//
++// Item IDs 10128-10191 (masks 128-191) are reserved for spell kinds, shared
++// with the mod's spell table (src/main/resources/wynn_photon/spells.txt). A
++// kind is a look: one glow rule and one light. The first wynn_spell_kinds are
++// defined below; the rest of the range is free for more.
++
++const uint wynn_spell_first = 128u;
++const int wynn_spell_ids = 64;
++const int wynn_spell_kinds = 34;
++
++bool is_wynn_spell(uint material_mask) {
++#ifdef WYNN_SPELLS
++    return wynn_spell_first <= material_mask
++        && material_mask < wynn_spell_first + uint(wynn_spell_kinds);
++#else
++    return false;
++#endif
++}
++
++// Per kind: the glow rule, as (saturation from, saturation to, lightness
++// from, lightness to) of two smooth steps, and the glow strength. Strength 0:
++// no glow.
++//
++//  0  Meteor, named model (meteor_0), orange fire
++//  1  Meteor, named model (meteor_1), purple fire
++//  2  Mage's Meteor, orange fire: a rig of four oak_boat parts. The rock is
++//     dark red-brown, up to 0.4 saturated at under 0.4 lightness; the fire
++//     and cracks are more saturated and lighter
++//  3  Dark Wizard's Meteor, magenta fire: the same rig. Its dark purple rock
++//     is up to 0.9 saturated but under 0.15 lightness where it is, while
++//     every fire pixel is at least 0.3 light
++//
++// Candidates, from the server pack only (spells.txt lists them with "?", so
++// only the spell debug build uses them until a playtest confirms them):
++//  4  Mage's ice and light (Ice Snake's icicles, cyan beams and crosses):
++//     pale cyan and white, all of it glows except the darkest edges
++//  5  Dark Wizard's magenta energy (the same parts, and the Meteor's trail,
++//     sparks and rings): pink and magenta glow, the dark purple doesn't
++//  6  Mage's orange energy (the Meteor's trail, sparks and rings, a streak
++//     and a beam): the saturated orange and yellow glow
++//  7  Mage's Teleport: the glow of kind 4, but a dim light that fades out
++//     slowly, because it appears and vanishes in a blink and a full light
++//     flickers
++//  8  Dark Wizard's Teleport: the same, with the glow of kind 5
++//  9  Warrior's Bash and Uppercut: pale steel slashes, every bright pixel
++//     glows. Every Warrior and Knight part is gone within half a second, so
++//     their lights fade out slowly, like Teleport's
++// 10  Knight's Bash and Uppercut: the same in white
++// 11  Warrior's War Scream: orange and gold arcs and glyphs, the saturated
++//     ones glow
++// 12  Knight's War Scream: the same in silver, every bright pixel glows
++// 13  Archer's Arrow Storm: green and lime arcs and arrows, all but their
++//     darkest ends glow. Arrow Storm, Arrow Bomb and Escape are gone within
++//     a second, so the Archer and Hunter lights fade out slowly too
++// 14  Hunter's Arrow Storm and Arrow Shield: the same in indigo and purple,
++//     dark, so the cut is on saturation with a low lightness
++// 15  Archer's Arrow Shield: cream arrows circling the caster, the light
++//     ones glow; a dimmer light, as it stays a few seconds
++// 16  Archer's Arrow Bomb: an orange and cream blast, all of it glows
++// 17  Hunter's Arrow Bomb: the same blast in cyan; also Skyseer's Uproot,
++//     teal glyphs
++// 18  Hunter's Escape: lavender swirls and a diamond, a dim light like
++//     Teleport's (Archer's pale grey Escape is left out on purpose)
++// 19  Ninja's Spin Attack: a crimson slash, the cut of kind 5. Only its
++//     first frame is in the table, so the light blinks on and fades fast,
++//     which suits its dark and light slash. Assassin's cream one, both main
++//     attacks and Dash are left out on purpose
++// 20  Assassin's Multihit: pale pink claw slashes, the light ones glow, a
++//     dim light like Teleport's (being tried out)
++// 21  Ninja's Multihit: the same in crimson, dark, so the lightness cut is
++//     low
++// 22  Assassin's Smoke Bomb: a grey stone bomb, its sage green bands glow,
++//     a small light while it flies
++// 23  Ninja's Smoke Bomb: a black bomb, its gold bands glow
++// 24  Shaman's and Skyseer's Totem arcs, rising around the totem: lime or
++//     aqua line art, all but the darkest ends glow. Glow only: as lights
++//     they flickered, swung with the camera and took most of the slots. The
++//     totem's stone-like wooden body and its landing burst, which both
++//     classes draw alike, are left out, and the middle gets no light: Aura
++//     and Uproot light it when they are cast
++// 25  Shaman's Aura: green pellets flying out from the totem together, all
++//     but their darkest ends glow. A ring light (see wynn_spell_is_ring)
++//     that grows with them: a band along the circle they make
++// 26  Skyseer's Aura: the same in tan, rust and teal, a warm gold light
++// 27  Shaman's main attack: a thin purple-to-lime line, a dim light like
++//     Teleport's
++// 28  Skyseer's main attack: the same, teal to gold
++// 29  Shaman's Totem ring: a thin lime circle on the ground, 25 blocks wide,
++//     marking the Totem's area. A ring light (see wynn_spell_is_ring): a band
++//     of light along the circle, none in the middle
++// 30  Skyseer's Totem ring: the same in aqua
++// 31  Shaman's Uproot: a burst of lime sprouts at the target, the glow and
++//     light of Aura but a point light. (Skyseer's teal Uproot is kind 17's)
++// 32  Mage's main attack beam: kind 7's look, a kind of its own so that main
++//     attack lights can be switched off (WYNN_SPELL_MAIN_ATTACKS)
++// 33  Dark Wizard's main attack beam: kind 8's look
++const vec4[wynn_spell_kinds] wynn_spell_glow_cut = vec4[](
++    vec4(0.22, 0.30, 0.12, 0.25),
++    vec4(0.22, 0.30, 0.12, 0.25),
++    vec4(0.45, 0.60, 0.25, 0.40),
++    vec4(0.22, 0.30, 0.12, 0.25),
++    vec4(0.00, 0.00, 0.35, 0.60),
++    vec4(0.30, 0.45, 0.25, 0.40),
++    vec4(0.45, 0.60, 0.30, 0.45),
++    vec4(0.00, 0.00, 0.35, 0.60),
++    vec4(0.30, 0.45, 0.25, 0.40),
++    vec4(0.00, 0.00, 0.35, 0.60),
++    vec4(0.00, 0.00, 0.35, 0.60),
++    vec4(0.30, 0.45, 0.25, 0.40),
++    vec4(0.00, 0.00, 0.35, 0.60),
++    vec4(0.00, 0.00, 0.20, 0.35),
++    vec4(0.30, 0.45, 0.10, 0.20),
++    vec4(0.00, 0.00, 0.30, 0.45),
++    vec4(0.30, 0.45, 0.25, 0.40),
++    vec4(0.30, 0.45, 0.25, 0.40),
++    vec4(0.00, 0.00, 0.25, 0.40),
++    vec4(0.30, 0.45, 0.25, 0.40),
++    vec4(0.00, 0.00, 0.45, 0.65),
++    vec4(0.30, 0.45, 0.15, 0.30),
++    vec4(0.10, 0.16, 0.28, 0.42),
++    vec4(0.45, 0.60, 0.25, 0.40),
++    vec4(0.00, 0.00, 0.30, 0.45),
++    vec4(0.00, 0.00, 0.30, 0.45),
++    vec4(0.00, 0.00, 0.30, 0.45),
++    vec4(0.00, 0.00, 0.30, 0.45),
++    vec4(0.00, 0.00, 0.30, 0.45),
++    vec4(0.00, 0.00, 0.30, 0.45),
++    vec4(0.00, 0.00, 0.30, 0.45),
++    vec4(0.00, 0.00, 0.30, 0.45),
++    vec4(0.00, 0.00, 0.35, 0.60),
++    vec4(0.30, 0.45, 0.25, 0.40)
++);
++const float[wynn_spell_kinds] wynn_spell_glow_strength = float[](
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 1.0, 1.0, 1.0,
++    1.0, 1.0
++);
++
++// Per kind: the light colour in sRGB and its strength in torches. Strength 0:
++// glow only, no light.
++const vec3[wynn_spell_kinds] wynn_spell_light_color = vec3[](
++    vec3(1.00, 0.50, 0.15), // Meteor, orange fire
++    vec3(0.75, 0.30, 1.00), // Meteor, purple fire
++    vec3(1.00, 0.50, 0.15), // Mage's Meteor, orange fire
++    vec3(1.00, 0.30, 0.75), // Dark Wizard's Meteor, magenta fire
++    vec3(0.55, 0.85, 1.00), // Mage's ice and light, cyan (candidate)
++    vec3(1.00, 0.30, 0.75), // Dark Wizard's energy, magenta (candidate)
++    vec3(1.00, 0.55, 0.20), // Mage's energy, orange (candidate)
++    vec3(0.55, 0.85, 1.00), // Mage's Teleport, cyan (candidate)
++    vec3(1.00, 0.30, 0.75), // Dark Wizard's Teleport, magenta (candidate)
++    vec3(0.80, 0.88, 1.00), // Warrior's Bash and Uppercut, pale steel (candidate)
++    vec3(0.92, 0.95, 1.00), // Knight's Bash and Uppercut, white (candidate)
++    vec3(1.00, 0.65, 0.25), // Warrior's War Scream, orange (candidate)
++    vec3(0.80, 0.90, 0.95), // Knight's War Scream, silver (candidate)
++    vec3(0.60, 1.00, 0.35), // Archer's Arrow Storm, green (candidate)
++    vec3(0.45, 0.35, 1.00), // Hunter's Arrow Storm and Arrow Shield, indigo (candidate)
++    vec3(1.00, 0.88, 0.70), // Archer's Arrow Shield, cream (candidate)
++    vec3(1.00, 0.60, 0.25), // Archer's Arrow Bomb, orange (candidate)
++    vec3(0.45, 0.95, 0.90), // Hunter's Arrow Bomb and Skyseer's Uproot, cyan (candidate)
++    vec3(0.65, 0.60, 1.00), // Hunter's Escape, lavender (candidate)
++    vec3(1.00, 0.25, 0.40), // Ninja's Spin Attack, crimson (candidate)
++    vec3(1.00, 0.70, 0.85), // Assassin's Multihit, pink (candidate)
++    vec3(1.00, 0.25, 0.40), // Ninja's Multihit, crimson (candidate)
++    vec3(0.60, 0.90, 0.70), // Assassin's Smoke Bomb, sage green (candidate)
++    vec3(1.00, 0.70, 0.25), // Ninja's Smoke Bomb, gold (candidate)
++    vec3(0.0),              // Totem arcs: glow only (candidate)
++    vec3(0.45, 1.00, 0.35), // Shaman's Aura, green (candidate)
++    vec3(1.00, 0.75, 0.45), // Skyseer's Aura, warm gold (candidate)
++    vec3(0.60, 1.00, 0.30), // Shaman's main attack, lime (candidate)
++    vec3(0.40, 0.85, 0.85), // Skyseer's main attack, teal (candidate)
++    vec3(0.60, 1.00, 0.30), // Shaman's Totem ring, lime (candidate)
++    vec3(0.45, 0.95, 0.90), // Skyseer's Totem ring, aqua (candidate)
++    vec3(0.45, 1.00, 0.35), // Shaman's Uproot, green (candidate)
++    vec3(0.55, 0.85, 1.00), // Mage's main attack beam, cyan (candidate)
++    vec3(1.00, 0.30, 0.75)  // Dark Wizard's main attack beam, magenta (candidate)
++);
++const float[wynn_spell_kinds] wynn_spell_light_strength = float[](
++    1.5, 1.5, 1.5, 1.5,
++    1.0, 1.0, 1.0, 0.4,
++    0.4, 0.6, 0.6, 1.0,
++    1.0, 0.6, 0.6, 0.5,
++    1.0, 1.0, 0.4, 1.0,
++    0.4, 0.4, 0.4, 0.4,
++    0.0, 1.0, 1.0, 0.4,
++    0.4, 1.0, 1.0, 1.0,
++    0.4, 0.4
++);
++
++// Per kind: how long the light takes to fade out, in seconds, once the
++// spell's parts are gone. A short fade hides parts that come and go between
++// frames; a long one softens spells that vanish all at once (Teleport)
++const float[wynn_spell_kinds] wynn_spell_light_fade = float[](
++    0.25, 0.25, 0.25, 0.25,
++    0.25, 0.25, 0.25, 0.7,
++    0.7, 0.7, 0.7, 0.7,
++    0.7, 0.7, 0.7, 0.7,
++    0.7, 0.7, 0.7, 0.25,
++    0.7, 0.7, 0.25, 0.25,
++    0.25, 0.7, 0.7, 0.7,
++    0.7, 0.7, 0.7, 0.7,
++    0.7, 0.7
++);
++
++// Per kind: the class, for the per-class switches: 1 Mage and Dark Wizard,
++// 2 Warrior and Knight, 3 Archer and Hunter, 4 Assassin and Ninja, 5 Shaman
++// and Skyseer. Kind 17 is Hunter's Arrow Bomb and Skyseer's Uproot; it counts
++// as Archer's
++const int[wynn_spell_kinds] wynn_spell_class = int[](
++    1, 1, 1, 1, 1, 1, 1, 1,
++    1, 2, 2, 2, 2, 3, 3, 3,
++    3, 3, 3, 4, 4, 4, 4, 4,
++    5, 5, 5, 5, 5, 5, 5, 5,
++    1, 1
++);
++
++bool wynn_spell_is_main_attack(int kind) {
++    return kind == 27 || kind == 28 || kind == 32 || kind == 33;
++}
++
++// Whether the kind gives light with the current options
++bool wynn_spell_lit(int kind) {
++    if (wynn_spell_light_strength[kind] <= 0.0 || WYNN_SPELL_LIGHT_I <= 0.0) return false;
++#ifndef WYNN_SPELL_MAIN_ATTACKS
++    if (wynn_spell_is_main_attack(kind)) return false;
++#endif
++    int c = wynn_spell_class[kind];
++#ifndef WYNN_SPELL_MAGE
++    if (c == 1) return false;
++#endif
++#ifndef WYNN_SPELL_WARRIOR
++    if (c == 2) return false;
++#endif
++#ifndef WYNN_SPELL_ARCHER
++    if (c == 3) return false;
++#endif
++#ifndef WYNN_SPELL_ASSASSIN
++    if (c == 4) return false;
++#endif
++#ifndef WYNN_SPELL_SHAMAN
++    if (c == 5) return false;
++#endif
++    return true;
++}
++
++// Texels of wynn_spell_img: wynn_spell_slots groups of eight, each holding the
++// sum of x, y and z in 1/16 blocks (camera-relative), the vertex count, the
++// slot's owner (a key for the spell kind and world cell, see
++// wynn_spell_add_vertex), for ring lights the sum of the squared distances
++// from the cell's corner in 1/256 blocks squared, and the spell kind + 1.
++// The images are sized for wynn_spell_max_slots; WYNN_SPELL_MAX_LIGHTS sets
++// how many are used
++const int wynn_spell_max_slots = 32;
++const int wynn_spell_slots = WYNN_SPELL_MAX_LIGHTS;
++const int wynn_spell_slot_texels = 8;
++const float wynn_spell_pos_scale = 16.0;
++const float wynn_spell_cell_size = 8.0; // blocks
++const float wynn_spell_merge_distance = 6.0; // blocks
++
++// Ring lights: a spell drawn as a ring gives a band of light along it, not a
++// point light at its middle. The slot keeps the spread of its vertices as
++// well, their mean squared distance from the middle, which gives the radius.
++// Either a circle drawn on a flat square (the Totem's ring), whose square's
++// corners spin about the middle: for a half-side a they are 2a² squared from
++// it, and the circle's radius is a. Or parts flying out together, all as far
++// from the middle (Aura's pellets): the radius is their distance.
++// Ring kinds gather their vertices in large cells. A ring's corners sweep a
++// circle about 36 blocks across as it spins, so a cell edge crosses nearly
++// every ring, and its corners keep moving from one slot to another; the live
++// slots always add up to the whole ring, and the slots its corners just left
++// are dropped at once instead of fading (see get_wynn_spell_light). Two rings
++// of one kind less than wynn_spell_ring_merge_distance apart share a light
++const float wynn_spell_ring_cell_size = 40.0; // blocks
++const float wynn_spell_ring_merge_distance = 40.0; // blocks
++
++bool wynn_spell_is_ring(int kind) {
++    return kind == 25 || kind == 26 || kind == 29 || kind == 30;
++}
++
++// The radius of a ring light from its spread
++float wynn_spell_ring_radius(int kind, float spread) {
++    bool square = kind == 29 || kind == 30;
++    return sqrt(max(spread, 0.0) * (square ? 0.5 : 1.0));
++}
++
++float wynn_spell_cell(int kind) {
++    return wynn_spell_is_ring(kind) ? wynn_spell_ring_cell_size : wynn_spell_cell_size;
++}
++
++// Texels of wynn_spell_hist_img, which keeps each slot's light across frames
++// so it can fade: per slot, the world position and the light's level (0-1),
++// then the kind and the vertex count. Written by program/wynn_spell_fade.csh
++// before deferred shading
++const int wynn_spell_hist_texels = 2;
++
++// Texels of wynn_spell_light_img, the list of lights deferred shading draws,
++// written by the fade pass once a frame from the slots it has faded and
++// merged: texel 0 holds the number of lights (x), then two per light: its
++// position relative to the camera (xyz) and, for a ring light, its radius (w,
++// 0 for a point light); its kind (x), its strength times its level (y), and
++// the scale of distances to it (z), which makes the reach grow with the
++// square root of the strength, like the player light's
++const int wynn_spell_light_texels = 2;
++
++// How far a light reaches, in its scaled distances: past this the falloff
++// (lift(1 / (d^2 + 1), 3)) is cut to nothing, smoothly, by taking off its
++// value here, 1.5% of its value at the light. A pixel out of reach of a light
++// costs one distance test for it
++const float wynn_spell_reach = 16.0;
++
++#if defined IS_IRIS && defined vsh \
++    && (defined PROGRAM_GBUFFERS_ENTITIES \
++        || defined PROGRAM_GBUFFERS_ENTITIES_TRANSLUCENT)
++layout(r32i) uniform iimage2D wynn_spell_img;
++
++// Call from the entity vertex shaders with the vertex's scene position. Both
++// programs declare cameraPosition before including this
++void wynn_spell_add_vertex(uint material_mask, vec3 scene_pos) {
++#ifdef WYNN_SPELL_LIGHTS
++    if (!is_wynn_spell(material_mask)) return;
++
++    int kind = int(material_mask - wynn_spell_first);
++    if (!wynn_spell_lit(kind)) return;
++
++    // Spells far away give no light: fewer atomics, and the slots go to the
++    // spells near the camera, where 10 players casting at once fit
++    if (dot(scene_pos, scene_pos) > float(WYNN_SPELL_RANGE * WYNN_SPELL_RANGE)) return;
++
++    // World cell, so a cast keeps its slot while the camera moves
++    float cell_size = wynn_spell_cell(kind);
++    vec3 world_pos = scene_pos + cameraPosition;
++    ivec3 cell = ivec3(floor(world_pos / cell_size));
++    uint h = uint(cell.x) * 73856093u
++           ^ uint(cell.y) * 19349663u
++           ^ uint(cell.z) * 83492791u
++           ^ uint(kind) * 2654435761u;
++    // Claim a slot: the hashed one, or the next free one if another light
++    // (another kind, or the same kind's other cell) holds it, so two lights
++    // never add up in one slot. The first vertex of a light to come claims
++    // it with its key, the rest find it there. With every slot taken, the
++    // light is left out
++    int key = int((h >> 1u) | 1u);
++    int base = -1;
++    for (int i = 0; i < wynn_spell_slots; ++i) {
++        int at = wynn_spell_slot_texels * int((h + uint(i)) % uint(wynn_spell_slots));
++        int owner = imageAtomicCompSwap(wynn_spell_img, ivec2(at + 4, 0), 0, key);
++        if (owner == 0 || owner == key) { base = at; break; }
++    }
++    if (base < 0) return;
++
++    ivec3 p = ivec3(round(scene_pos * wynn_spell_pos_scale));
++    imageAtomicAdd(wynn_spell_img, ivec2(base + 0, 0), p.x);
++    imageAtomicAdd(wynn_spell_img, ivec2(base + 1, 0), p.y);
++    imageAtomicAdd(wynn_spell_img, ivec2(base + 2, 0), p.z);
++    imageAtomicAdd(wynn_spell_img, ivec2(base + 3, 0), 1);
++    imageAtomicMax(wynn_spell_img, ivec2(base + 6, 0), kind + 1);
++
++    if (wynn_spell_is_ring(kind)) {
++        // From the cell's corner, so the squares stay small and exact
++        ivec3 q = ivec3(round((world_pos - vec3(cell) * cell_size) * wynn_spell_pos_scale));
++        imageAtomicAdd(wynn_spell_img, ivec2(base + 5, 0), q.x * q.x + q.y * q.y + q.z * q.z);
++    }
++#endif
++}
++#endif
++
++#if defined IS_IRIS && defined PROGRAM_DEFERRED4 && defined WYNN_SPELLS && defined WYNN_SPELL_LIGHTS
++#define WYNN_SPELL_LIGHT_PASS
++
++uniform sampler2D wynn_spell_light_sampler;
++
++vec3 get_wynn_spell_light(vec3 scene_pos, float ao) {
++    int n = int(texelFetch(wynn_spell_light_sampler, ivec2(0, 0), 0).x);
++    if (n <= 0) return vec3(0.0);
++
++    const float reach_sq = wynn_spell_reach * wynn_spell_reach;
++    // The falloff at the reach, lift(1 / (reach² + 1), 3)
++    const float edge = 4.0 / (reach_sq + 4.0);
++
++    vec3 lighting = vec3(0.0);
++    for (int i = 0; i < n; ++i) {
++        vec4 a = texelFetch(wynn_spell_light_sampler, ivec2(1 + wynn_spell_light_texels * i, 0), 0);
++        vec4 b = texelFetch(wynn_spell_light_sampler, ivec2(2 + wynn_spell_light_texels * i, 0), 0);
++
++        // A ring light's distance is to its circle, lying flat at the
++        // light's height
++        vec3 to_light = scene_pos - a.xyz;
++        if (a.w > 0.0) to_light = vec3(length(to_light.xz) - a.w, to_light.y, 0.0);
++        to_light *= b.z;
++        float d2 = dot(to_light, to_light);
++        if (d2 >= reach_sq) continue;
++
++        float falloff = (lift(rcp(d2 + 1.0), 3.0) - edge) * rcp(1.0 - edge);
++        falloff *= mix(ao, 1.0, falloff * falloff);
++
++        int kind = clamp(int(b.x + 0.5), 0, wynn_spell_kinds - 1);
++        vec3 color = from_srgb(wynn_spell_light_color[kind])
++            * (blocklight_scale * rcp(15.0) * 14.0);
++
++        lighting += color * (b.y * falloff);
++    }
++
++    return lighting;
++}
++#endif
++
++
++#if defined IS_IRIS && defined PROGRAM_WYNN_SPELL_FADE
++// The fade pass (program/wynn_spell_fade.csh), once a frame before deferred
++// shading. First one invocation per slot: a slot with vertices this frame is
++// lit fully where they are; an empty one keeps its last position and dims
++// over its kind's fade time. Then one invocation merges the slots into the
++// list of lights, so deferred shading doesn't redo that for every pixel
++uniform isampler2D wynn_spell_sampler;
++layout(rgba32f) uniform image2D wynn_spell_hist_img;
++layout(rgba32f) uniform image2D wynn_spell_light_img;
++
++shared vec4 wynn_spell_hist_a[wynn_spell_max_slots];
++shared vec4 wynn_spell_hist_b[wynn_spell_max_slots];
++
++void wynn_spell_fade(int slot) {
++    ivec2 at = ivec2(wynn_spell_hist_texels * slot, 0);
++    vec4 a = imageLoad(wynn_spell_hist_img, at);
++    vec4 b = imageLoad(wynn_spell_hist_img, at + ivec2(1, 0));
++
++    int base = wynn_spell_slot_texels * slot;
++    int count = texelFetch(wynn_spell_sampler, ivec2(base + 3, 0), 0).x;
++    if (count > 0) {
++        vec3 pos = vec3(
++            texelFetch(wynn_spell_sampler, ivec2(base + 0, 0), 0).x,
++            texelFetch(wynn_spell_sampler, ivec2(base + 1, 0), 0).x,
++            texelFetch(wynn_spell_sampler, ivec2(base + 2, 0), 0).x
++        ) * rcp(wynn_spell_pos_scale * float(count));
++        int kind = clamp(
++            texelFetch(wynn_spell_sampler, ivec2(base + 6, 0), 0).x - 1,
++            0,
++            wynn_spell_kinds - 1
++        );
++        a = vec4(pos + cameraPosition, 1.0);
++
++        // A ring light's spread: the vertices' mean squared distance from
++        // their middle. Its vertices all lie in one cell, so the middle does
++        // too, and gives back the cell's corner they were measured from
++        float spread = 0.0;
++        if (wynn_spell_is_ring(kind)) {
++            float cell_size = wynn_spell_cell(kind);
++            vec3 from_corner = a.xyz - floor(a.xyz / cell_size) * cell_size;
++            float squares = float(texelFetch(wynn_spell_sampler, ivec2(base + 5, 0), 0).x)
++                * rcp(wynn_spell_pos_scale * wynn_spell_pos_scale * float(count));
++            spread = max(squares - dot(from_corner, from_corner), 0.0);
++        }
++        b = vec4(float(kind), float(count), spread, 0.0);
++    } else if (a.w > 0.0 && a.w <= 1.0) {
++        int kind = clamp(int(b.x + 0.5), 0, wynn_spell_kinds - 1);
++        a.w = max(a.w - frameTime / wynn_spell_light_fade[kind], 0.0);
++    } else {
++        a = vec4(0.0); // Unlit, or never written
++        b = vec4(0.0);
++    }
++
++    imageStore(wynn_spell_hist_img, at, a);
++    imageStore(wynn_spell_hist_img, at + ivec2(1, 0), b);
++    wynn_spell_hist_a[slot] = a;
++    wynn_spell_hist_b[slot] = b;
++}
++
++void wynn_spell_store_light(int i, vec3 scene_pos, float radius, int kind, float level) {
++    float strength = wynn_spell_light_strength[kind] * WYNN_SPELL_LIGHT_I;
++    imageStore(wynn_spell_light_img, ivec2(1 + wynn_spell_light_texels * i, 0), vec4(scene_pos, radius));
++    imageStore(
++        wynn_spell_light_img,
++        ivec2(2 + wynn_spell_light_texels * i, 0),
++        vec4(float(kind), strength * level, inversesqrt(max(strength, 1.0)), 0.0)
++    );
++}
++
++#if WYNN_SPELL_STRESS_TEST != 0
++// The stress test: every slot holds a light around the camera, lights of
++// every class and two rings, all within reach of the pixels in view
++void wynn_spell_gather() {
++    const int[8] kinds = int[](2, 4, 9, 11, 13, 16, 19, 31);
++    for (int i = 0; i < wynn_spell_slots; ++i) {
++        if (i < 2) {
++            wynn_spell_store_light(i, vec3(0.0, -1.6, 0.0), 6.0 + 6.0 * float(i), 29 + i, 1.0);
++            continue;
++        }
++        float angle = float(i) * 2.39996; // The golden angle
++        float distance = 3.0 + 1.5 * float(i % 6);
++        vec3 pos = vec3(cos(angle) * distance, -1.0 + 0.5 * float(i % 3), sin(angle) * distance);
++        wynn_spell_store_light(i, pos, 0.0, kinds[i % 8], 1.0);
++    }
++    imageStore(wynn_spell_light_img, ivec2(0, 0), vec4(float(wynn_spell_slots)));
++}
++#else
++void wynn_spell_gather() {
++    // Gather the lit slots: world position (xyz) and weight (w: vertex count
++    // times level), kind, level and, for ring lights, the vertices' mean
++    // squared distance from the position
++    vec4[wynn_spell_max_slots] lights;
++    int[wynn_spell_max_slots] kinds;
++    float[wynn_spell_max_slots] levels;
++    float[wynn_spell_max_slots] spreads;
++    int n = 0;
++    for (int slot = 0; slot < wynn_spell_slots; ++slot) {
++        vec4 a = wynn_spell_hist_a[slot];
++        if (!(a.w > 0.0)) continue;
++        vec4 b = wynn_spell_hist_b[slot];
++
++        lights[n] = vec4(a.xyz, max(b.y, 1.0) * a.w);
++        kinds[n] = clamp(int(b.x + 0.5), 0, wynn_spell_kinds - 1);
++        levels[n] = min(a.w, 1.0);
++        spreads[n] = b.z;
++        ++n;
++    }
++
++    // A ring's slots left by its spinning corners hold stale positions: drop
++    // them while a live slot of the ring (written this frame, level 1) is
++    // near, so the ring only fades once all of it is gone
++    for (int i = 0; i < n; ++i) {
++        if (!wynn_spell_is_ring(kinds[i]) || levels[i] >= 1.0) continue;
++        for (int j = 0; j < n; ++j) {
++            if (kinds[j] != kinds[i] || levels[j] < 1.0) continue;
++            if (distance(lights[i].xyz, lights[j].xyz) > wynn_spell_ring_merge_distance) continue;
++            lights[i].w = 0.0;
++            break;
++        }
++    }
++
++    // Merge close slots of one kind, weighted by vertex count: one spell
++    // whose parts fall in two cells is one light, not two. Twice, so a ring
++    // cut in four by cell edges, whose opposite corners are too far apart to
++    // merge first, still ends up whole
++    for (int pass = 0; pass < 2; ++pass) {
++        for (int i = 0; i < n; ++i) {
++            if (lights[i].w <= 0.0) continue;
++            bool ring = wynn_spell_is_ring(kinds[i]);
++            float merge_distance = ring ? wynn_spell_ring_merge_distance : wynn_spell_merge_distance;
++            for (int j = i + 1; j < n; ++j) {
++                if (lights[j].w <= 0.0 || kinds[j] != kinds[i]) continue;
++                if (distance(lights[i].xyz, lights[j].xyz) > merge_distance) continue;
++                float w = lights[i].w + lights[j].w;
++                vec3 pos = (lights[i].xyz * lights[i].w + lights[j].xyz * lights[j].w) / w;
++                vec3 di = lights[i].xyz - pos, dj = lights[j].xyz - pos;
++                spreads[i] = (lights[i].w * (spreads[i] + dot(di, di))
++                            + lights[j].w * (spreads[j] + dot(dj, dj))) / w;
++                lights[i].xyz = pos;
++                lights[i].w = w;
++                levels[i] = max(levels[i], levels[j]);
++                lights[j].w = 0.0;
++            }
++        }
++    }
++
++    // The list. Lights fade out over the last 8 blocks of WYNN_SPELL_RANGE,
++    // so a spell leaving the range doesn't blink off
++    int count = 0;
++    for (int i = 0; i < n; ++i) {
++        if (lights[i].w <= 0.0) continue;
++        int kind = kinds[i];
++        vec3 scene_pos = lights[i].xyz - cameraPosition;
++        float radius = wynn_spell_is_ring(kind) ? wynn_spell_ring_radius(kind, spreads[i]) : 0.0;
++        float away = max(length(scene_pos) - radius, 0.0);
++        float range_fade = 1.0 - smoothstep(float(WYNN_SPELL_RANGE) - 8.0, float(WYNN_SPELL_RANGE), away);
++        float level = levels[i] * levels[i] * range_fade; // Fades out faster than linearly
++        if (level <= 0.0) continue;
++        wynn_spell_store_light(count, scene_pos, radius, kind, level);
++        ++count;
++    }
++    imageStore(wynn_spell_light_img, ivec2(0, 0), vec4(float(count)));
++}
++#endif
++#endif
++
++#endif // INCLUDE_MISC_WYNN_SPELLS

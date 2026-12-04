@@ -1,15 +1,17 @@
 --- a/shaders/lang/en_US.lang
 +++ b/shaders/lang/en_US.lang
-@@ -72,6 +72,8 @@
+@@ -72,6 +72,10 @@
  screen.nether_color                    = Static Color
  
  screen.distance_view                   = Distance View
 +screen.wynn_photon                     = §aWynn-Photon
 +screen.wynn_photon.comment             = Wynn-Photon's settings for its Wynncraft block changes and its sun
++screen.wynn_spells                     = §dSpells
++screen.wynn_spells.comment             = Wynncraft spells glow and light up their surroundings, with switches for each class and for main attacks, and limits for crowded places
  
  option.INFO                            = Photon Shaders
  value.INFO.0                           = §eby SixthSurge
-@@ -90,7 +92,8 @@
+@@ -90,7 +94,8 @@
  option.RAIN_OPACITY                    = Rain Opacity
  option.RAIN_OPACITY.comment            = Adjust the opacity of rain particles
  option.SEA_LEVEL                       = Sea Level
@@ -19,7 +21,7 @@
  option.SNOW_OPACITY                    = Snow Opacity
  option.SNOW_OPACITY.comment            = Adjust the opacity of snow particles
  option.EDGE_HIGHLIGHT                  = Edge Highlight
-@@ -819,4 +822,52 @@
+@@ -819,4 +824,74 @@
  option.PHOTONICS_RESTIR_COMBINED_GI       = Include Skylight GI
  option.PHOTONICS_RESTIR_COMBINED_GI.comment = Whether Gi should be ran through ReSTIR's denoiser instead of its usual path. \nResults in much sharper Gi, at the cost of performance.
  
@@ -58,6 +60,28 @@
 +option.WYNN_FIREBALLS.comment            = Very rarely a large, slow meteor crosses the sky behind its bow shock, trailing sparks and a long glowing wake. A few are giants, and sometimes a purple and a blue one fall side by side. Needs Meteors
 +option.WYNN_PLAYER_LIGHT_I               = Player Light
 +option.WYNN_PLAYER_LIGHT_I.comment       = The player lights their surroundings as if always holding a torch, like the light radius in Diablo. 1.00 is as bright as a torch; higher is brighter and reaches further. A torch or lantern you really hold counts towards it. It casts no shadows. 0 turns it off
++option.WYNN_SPELLS                       = Spell Effects
++option.WYNN_SPELLS.comment               = Wynncraft spells glow and light up their surroundings: every class's base spells, reskins included. Needs the Wynn-Photon mod, which tells the shader which models are spells. Off turns off everything on this page
++option.WYNN_SPELL_LIGHTS                 = Spell Lights
++option.WYNN_SPELL_LIGHTS.comment         = Spells light up the ground and walls around them. Off, they only glow, which costs next to nothing. The light casts no shadows
++option.WYNN_SPELL_LIGHT_I                = Spell Strength
++option.WYNN_SPELL_LIGHT_I.comment        = How bright spells glow and light their surroundings. 1.00 lights about like a torch for the brightest spells. 0 turns glow and light off
++option.WYNN_SPELL_MAIN_ATTACKS           = Main Attack Lights
++option.WYNN_SPELL_MAIN_ATTACKS.comment   = Main attacks light their surroundings too: Mage's beam and Shaman's line. Off, they still glow. Turn off if lights flashing with every hit while grinding are too much
++option.WYNN_SPELL_RANGE                  = Spell Light Range
++option.WYNN_SPELL_RANGE.comment          = Spells further away than this, in blocks, give no light; their lights fade out over the last 8 blocks. Lower is faster in crowds, at world events and in raids
++option.WYNN_SPELL_MAX_LIGHTS             = Max Spell Lights
++option.WYNN_SPELL_MAX_LIGHTS.comment     = How many spell lights can shine at once; more spells than that near you go unlit. Each light costs every pixel it reaches, so raise it only on a fast GPU. 16 is enough for about 10 players casting
++option.WYNN_SPELL_MAGE                   = Mage Spell Lights
++option.WYNN_SPELL_MAGE.comment           = Mage's and Dark Wizard's spells light their surroundings. Off, they still glow
++option.WYNN_SPELL_WARRIOR                = Warrior Spell Lights
++option.WYNN_SPELL_WARRIOR.comment        = Warrior's and Knight's spells light their surroundings. Off, they still glow
++option.WYNN_SPELL_ARCHER                 = Archer Spell Lights
++option.WYNN_SPELL_ARCHER.comment         = Archer's and Hunter's spells light their surroundings. Off, they still glow
++option.WYNN_SPELL_ASSASSIN               = Assassin Spell Lights
++option.WYNN_SPELL_ASSASSIN.comment       = Assassin's and Ninja's spells light their surroundings. Off, they still glow
++option.WYNN_SPELL_SHAMAN                 = Shaman Spell Lights
++option.WYNN_SPELL_SHAMAN.comment         = Shaman's and Skyseer's spells light their surroundings. Off, they still glow
 +option.WYNN_SUN                          = Wynn-Photon Sun
 +option.WYNN_SUN.comment                  = Draws Wynn-Photon's own sun in place of Photon's round one: a glowing cube, or a flat square like the vanilla sun's with Cubic Sun off. It is lit like Photon's sun, a bright light in the sky. Only the picture changes: sunlight and shadows stay the same. Vanilla Sun, on the Sky page, replaces it when on
 +option.WYNN_SUN_CUBE                     = Cubic Sun
