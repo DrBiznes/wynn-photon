@@ -3,8 +3,9 @@
 #
 # Meteors fall at random, so the hidden shader option WYNN_METEOR_TEST draws one of every kind side by side in the
 # southern sky instead, frozen 1 to 5 sixths of the way through its flight. From east (left) to west: two shooting
-# stars, a white and a purple bright meteor (they flare at 5), a blue one that breaks up (from 3 on), a small white, a
-# yellow and a giant red fireball, and the purple and blue pair. Each set is shot with and without Photon's galaxy.
+# stars, a white and a purple bright meteor (they flare at 4 and die away at 5), a blue one that breaks up (from 3
+# on), a small white, a yellow and a giant red fireball, and the purple and blue pair. Each set is shot with and
+# without Photon's galaxy.
 
 world gallery
 

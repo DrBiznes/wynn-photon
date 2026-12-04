@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/shaders/include/sky/meteors.glsl
-@@ -1,0 +1,747 @@
+@@ -1,0 +1,780 @@
 +#if !defined INCLUDE_SKY_METEORS
 +#define INCLUDE_SKY_METEORS
 +
@@ -54,24 +54,26 @@
 +// started before it holds a shooting star: they fall one at a time, never side by side
 +const int wynn_meteor_lanes = 6;
 +const float wynn_meteor_period = 2.6;
-+// Chance that a slot holds a shooting star. On a normal night about one falls every 25 seconds, somewhere in the sky
-+const float wynn_meteor_chance = 0.019 * WYNN_METEOR_RATE;
-+// The same in a meteor shower: about one a second
-+const float wynn_meteor_shower_chance = 0.4;
++// Chance that a slot holds a shooting star. On a normal night about one falls every 50 seconds, somewhere in the
++// sky: eight or so a night, of which a player who looks up now and then sees one or two. Only these are common; the
++// bigger kinds below are rare sights
++const float wynn_meteor_chance = 0.0085 * WYNN_METEOR_RATE;
++// The same in a meteor shower: about one every two seconds
++const float wynn_meteor_shower_chance = 0.2;
 +// One night in this many is a meteor shower
-+const float wynn_meteor_shower_rarity = 16.0;
++const float wynn_meteor_shower_rarity = 40.0;
 +
-+// Bright meteors: bigger shooting stars with a head, a wake and sparks. Two lanes, about one every ten minutes of
-+// night, and one every two and a half minutes in a meteor shower. Some flare up as they burn out and some break into
-+// pieces
++// Bright meteors: bigger shooting stars with a head, a wake and sparks. Two lanes, about one every twelve nights,
++// and one or two in a night's meteor shower. Some flare up as they burn out and some break into pieces
 +const int wynn_bright_meteor_lanes = 2;
 +const float wynn_bright_meteor_period = 9.0;
-+const float wynn_bright_meteor_chance = 0.0075 * WYNN_METEOR_RATE;
-+const float wynn_bright_meteor_shower_chance = 0.03;
++const float wynn_bright_meteor_chance = 0.0009 * WYNN_METEOR_RATE;
++const float wynn_bright_meteor_shower_chance = 0.012;
 +
-+// Fireballs: one slot every wynn_fireball_period seconds, rarely filled (about one every hour of night)
++// Fireballs: one slot every wynn_fireball_period seconds, very rarely filled: about one every fifty nights, and
++// a giant or a pair only every few hundred
 +const float wynn_fireball_period = 24.0;
-+const float wynn_fireball_chance = 0.0067 * WYNN_METEOR_RATE;
++const float wynn_fireball_chance = 0.0012 * WYNN_METEOR_RATE;
 +
 +// Linear Rec. 709 colour of a meteor. x picks it: white is the most common, then blue, purple, red and yellow
 +vec3 wynn_meteor_color(float x, bool fireball) {
@@ -128,6 +130,20 @@
 +// The point in the sky that all the meteors of a night's shower fall away from
 +vec3 wynn_meteor_shower_radiant(float seed) {
 +    return wynn_meteor_direction(hash2(vec2(seed, 71.3)), 0.3, 0.9);
++}
++
++// How a meteor comes and goes. Meteors are far brighter than the night sky around them, so a brightness that falls
++// in a straight line still looks full until its last moment, and then the meteor is gone from one frame to the next.
++// These fall by the same factor in the same time instead, which the eye sees as an even fade, and still end at 0.
++// x runs from 0 to 1 over the fade
++float wynn_meteor_fade_in(float x) {
++    x = clamp01(x);
++    return x * x * exp(-3.0 * (1.0 - x));
++}
++
++float wynn_meteor_fade_out(float x) {
++    x = clamp01(x);
++    return (1.0 - x) * exp(-5.0 * x);
 +}
 +
 +// Brightness of a plain streak: a shooting star.
@@ -275,16 +291,22 @@
 +        return vec3(0.0);
 +    }
 +
-+    float head = path_length * progress;
-+    float tail = min(head, 0.45 * path_length) + 0.1 * degree;
++    // Brightens quickly and burns out slowly. As it burns out it also slows down, thins, and its tail closes up
++    // behind it, so it dwindles to a point instead of being cut off
++    float burn_out = linear_step(0.4, 1.0, progress);
++    float envelope = wynn_meteor_fade_in(progress / 0.15)
++        * wynn_meteor_fade_out(burn_out);
 +
-+    // Brightens quickly and burns out slowly
-+    float envelope
-+        = linear_step(0.0, 0.15, progress) * linear_step(1.0, 0.55, progress);
++    float head = path_length * (progress - 0.2 * sqr(burn_out));
++    float tail = (min(head, 0.45 * path_length) + 0.1 * degree)
++        * (1.0 - 0.6 * burn_out);
 +
 +    return tint
 +        * (luminance * envelope
-+            * wynn_meteor_streak(side, head - along, tail, 0.07 * degree));
++            * wynn_meteor_streak(
++                side, head - along, tail,
++                0.07 * degree * (1.0 - 0.35 * burn_out)
++            ));
 +}
 +
 +// A bright meteor: a small fireball that lasts a second or two. It either flares up just before it burns out or,
@@ -312,13 +334,16 @@
 +
 +    float head = path_length * progress;
 +    float max_tail = 0.5 * path_length;
-+    float rise = linear_step(0.0, 0.1, progress);
++    float rise = wynn_meteor_fade_in(progress / 0.1);
 +
 +    if (!fragments) {
-+        float flare = exp(-sqr((progress - 0.82) / 0.07));
-+        float envelope = rise * linear_step(1.0, 0.86, progress);
++        // It flares, and then dies away over the last third of its flight while its wake closes up behind it
++        float flare = exp(-sqr((progress - 0.7) / 0.07));
++        float burn_out = linear_step(0.7, 1.0, progress);
++        float envelope = rise * wynn_meteor_fade_out(burn_out);
 +        return wynn_meteor_body(
-+                side, along, head, min(head, max_tail) + 0.2 * degree,
++                side, along, head,
++                (min(head, max_tail) + 0.2 * degree) * (1.0 - 0.5 * burn_out),
 +                width, tint, seed, time, 0.35 * flare, 1.0
 +            )
 +            * (luminance * envelope * (1.0 + 0.6 * flare));
@@ -335,7 +360,8 @@
 +    // After the break: the flash where it broke, with the wake left so far, dying away in half a second
 +    float break_head = path_length * break_progress;
 +    float since_break = (progress - break_progress) * duration;
-+    float flash = exp(-since_break / 0.25);
++    // (and gone for certain by the end of the flight)
++    float flash = exp(-since_break / 0.25) * linear_step(1.0, 0.75, progress);
 +    vec3 meteor = wynn_meteor_body(
 +            side, along, break_head, min(break_head, max_tail) + 0.2 * degree,
 +            width, tint, seed, time, 0.35 * flash, 1.0
@@ -353,11 +379,13 @@
 +        float piece_side = side - piece_slope[i] * max0(along - break_head);
 +        // The smaller a piece, the sooner it burns out
 +        float piece_end = 1.0 - 0.12 * float(i);
-+        float envelope = linear_step(piece_end, piece_end - 0.25, progress);
++        float burn_out = linear_step(piece_end - 0.3, piece_end, progress);
++        float envelope = wynn_meteor_fade_out(burn_out);
 +
 +        meteor += wynn_meteor_body(
 +                piece_side, along, piece_head,
-+                min(piece_head - break_head, max_tail) + 0.2 * degree,
++                (min(piece_head - break_head, max_tail) + 0.2 * degree)
++                    * (1.0 - 0.5 * burn_out),
 +                width * piece_width[i], tint, seed + float(i + 1), time, 0.0, 1.0
 +            )
 +            * (luminance * envelope);
@@ -387,10 +415,13 @@
 +        return vec3(0.0);
 +    }
 +
++    // It takes the last two fifths of its flight to die away, its wake closing up behind it
++    float burn_out = linear_step(0.6, 1.0, progress);
 +    float head = path_length * progress;
-+    float tail = min(head, 0.5 * path_length) + 0.5 * degree;
-+    float envelope
-+        = linear_step(0.0, 0.1, progress) * linear_step(1.0, 0.7, progress);
++    float tail = (min(head, 0.5 * path_length) + 0.5 * degree)
++        * (1.0 - 0.5 * burn_out);
++    float envelope = wynn_meteor_fade_in(progress / 0.1)
++        * wynn_meteor_fade_out(burn_out);
 +
 +    // The head flickers as it burns, and now and then it flares
 +    float flicker = 0.8 + 0.4 * noise_1d(18.0 * time);
@@ -404,7 +435,8 @@
 +        float twin_head = max0(head - 5.0 * width);
 +        meteor += wynn_meteor_body(
 +            side - 9.0 * width, along, twin_head,
-+            min(twin_head, 0.5 * path_length) + 0.5 * degree,
++            (min(twin_head, 0.5 * path_length) + 0.5 * degree)
++                * (1.0 - 0.5 * burn_out),
 +            0.8 * width, twin_tint, seed + 11.0, time,
 +            0.6 * pow4(noise_1d(2.5 * time + 7.0 * seed + 40.0)),
 +            0.8 + 0.4 * noise_1d(18.0 * time + 9.0)
@@ -527,9 +559,10 @@
 +
 +// The chance that a slot holds a shooting star or a bright meteor tonight, and whether it is a meteor shower.
 +// No two nights are alike: most are quiet, some are busy, and a rare one is a meteor shower, all of whose meteors
-+// fall away from one point in the sky, its radiant. The average is one, so the rates above hold
++// fall away from one point in the sky, its radiant. The average is one, so the rates above hold, and even a quiet
++// night has a few shooting stars
 +void wynn_meteor_chances(out float chance, out float bright_chance, out bool shower) {
-+    float activity = 0.4 + 1.8 * sqr(wynn_meteor_night.y);
++    float activity = 0.6 + 1.2 * sqr(wynn_meteor_night.y);
 +#ifdef WYNN_METEOR_SHOWERS
 +    shower = wynn_meteor_night.x * wynn_meteor_shower_rarity < 1.0;
 +#else
@@ -592,7 +625,7 @@
 +        vec4 hash_1 = hash4(key + vec2(0.0, 3.7));
 +
 +        // When it falls within its slot, and for how long
-+        float duration = mix(0.6, 1.4, hash_1.w);
++        float duration = mix(0.9, 1.7, hash_1.w);
 +        float delay = hash_0.w * (wynn_meteor_period - duration);
 +        float progress = (time - slot * slot_step - delay) / duration;
 +        if (progress <= 0.0 || progress >= 1.0) {

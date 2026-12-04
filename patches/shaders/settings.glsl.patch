@@ -113,9 +113,9 @@
 +
 +  #define WYNN_PLAYER_LIGHT_I 0.00 // [0.00 0.25 0.50 0.75 1.00 1.25 1.50 1.75 2.00 2.50 3.00 4.00 5.00 6.00 8.00]
 +
-+  // Wynn-Photon: meteors in the night sky (include/sky/meteors.glsl): shooting
-+  // stars, rare meteor showers and rare fireballs. The rate scales how often
-+  // shooting stars and fireballs fall
++  // Wynn-Photon: meteors in the night sky (include/sky/meteors.glsl): a few
++  // shooting stars a night and, rarely, a bright meteor, a fireball or a
++  // meteor shower. The rate scales how often all but the showers come
 +  #define WYNN_METEORS
 +  #define WYNN_METEOR_RATE 1.00 // [0.25 0.50 0.75 1.00 1.50 2.00 3.00 4.00 6.00 8.00]
 +  #define WYNN_METEOR_SHOWERS
