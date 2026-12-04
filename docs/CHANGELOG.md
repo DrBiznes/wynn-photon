@@ -2,15 +2,26 @@
 
 Every version so far patches Photon v1.4.
 
+## 0.10.3
+
+**Added**
+- Held liquid emerald emits green light (torch brightness). Works with and without Photonics. Set by "Emerald Glow Strength".
+
+**Changed**
+- Meteors are rarer.
+- Enchanting table light: brighter (just under torch level) and paler blue.
+
+**Fixed**
+- Meteors now fade in and out instead of disappearing abruptly.
+- Meteors no longer disappear mid-flight when the server clock lags.
+
 ## 0.10.2
 
 **Added**
 - Meteors in the night sky: shooting stars, bright meteors, rare fireballs and the odd night-long meteor shower. Everyone in a world sees the same ones. "Meteors", "Meteor Rate", "Meteor Showers" and "Fireballs" on the Wynn-Photon page set them.
-- A bottle of enchanting held in hand glows emerald green, as bright as a held torch, with or without Photonics. "Emerald Glow Strength" sets it too.
 
 **Changed**
 - Clouds default to 8× scale instead of 9×.
-- Enchanting tables cast a much stronger, paler blue light, a little under a torch's, lighting the floor around the item identifiers.
 
 **Fixed**
 - WynnVista: world effects no longer shimmer along block edges. Needs WynnVista 2.2.5. "WynnVista Effect Edges" on the Wynn-Photon page turns it off.
