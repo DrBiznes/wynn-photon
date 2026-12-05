@@ -2,6 +2,11 @@
 
 Every version so far patches Photon v1.4.
 
+## 0.11.1
+
+**Added**
+- WynnVista: the mist of the Mistwoods is lit by the shader's own sun, moon and sky light, so it turns gold at sunset with the rest of the scene instead of staying white. Needs a WynnVista version with the Mistwoods mist.
+
 ## 0.11.0
 
 **Added**

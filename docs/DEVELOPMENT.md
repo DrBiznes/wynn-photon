@@ -221,6 +221,41 @@ works the block's share out from that and draws that much of the effect in front
 - To test it, use WynnVista's fixture client with `work/` linked in as the shader pack (see "Effect edges under a
   shader pack" in WynnVista's `docs/WORLD_EFFECTS.md`).
 
+### The light card for WynnVista
+
+WynnVista draws its world effects over the finished image, after exposure, tone mapping and grading. It cannot see the
+light the pack lit the scene with, only the sky that came out of it. Lit from the look of the sky alone, the Mistwoods
+mist stayed near white at sunset while Photon turned everything else gold (in WynnVista's fixture, 2026-12-04: the mist
+had a red to blue ratio of 1.3, Photon's clouds 2.6 to 3.9, sunlit snow 3.2).
+
+`program/wynn_light_card.fsh` is a pass of our own (`composite91` in `world0`, after `composite90`) that writes a small
+card of finished colours into `colortex21`: what a white, matt surface looks like in the final image under a given
+share of the sun's or moon's light and a given share of the sky's. WynnVista lights the mist from it and needs to know
+nothing of the exposure, the tone map or the grade.
+
+- The program, its vertex stage and two stubs are new files; the buffer's format is declared in the program's header
+  comment and its size in `shaders.properties` (`size.buffer.colortex21`). Nothing Photon draws reads it, and it has no
+  option: 512 pixels cost nothing to tell.
+- The contract with WynnVista: `colortex21` is RGBA16, 32 x 16. Across, texel centres 0 to 31 are the direct light
+  from none to twice what a surface facing the sun or moon unshadowed gets; up, texel centres 0 to 15 are the sky's
+  light from none to twice what a surface under the open sky gets. `rgb` is the colour as `final.fsh` writes it
+  (display-encoded), without bloom, vignette, sharpening or dithering; `a` is 1. WynnVista takes the pack to provide
+  the card whenever `colortex21` exists with that size and format and reads an alpha of 1, so don't use the buffer for
+  anything else. How much of each light the mist takes is WynnVista's choice (`CARD_SUN`, `CARD_SKY` in its
+  `mistwoods_mist.fsh`), so its look can be tuned there without a new pack.
+- The surface is lit as `diffuse_lighting.glsl` lights one: `(direct * light_color + sky * ambient_color) / pi`, with
+  the two colours read from `colortex4` as `c1_blend_layers.vsh` reads them and the exposure from `colortex5` as
+  `c19_color_grading` reads it. Cloud shadows, rain and biome are not in it.
+- **The grading is a copy.** `gain`, `grade_input` and `grade_output` are in `c19_color_grading.fsh` itself, not in an
+  include, so the card repeats them, and the white balance matrix of `c19_color_grading.vsh`. If Photon changes its
+  grading, change the card's too: nothing fails when they drift apart, the mist is just off-colour. `tonemap`,
+  `working_to_display_color` and `display_eotf` are Photon's own names and follow its options.
+- Only the overworld has the pass. In the Nether and the End the buffer is never written and reads as absent.
+- What else a new Photon release can break: the texels `(191, 0)`, `(191, 1)` and `(191, 11)` of `colortex4`, the
+  exposure in the alpha of `colortex5`'s first texel, `composite91` and `colortex21` staying unused by Photon.
+- To test it, use WynnVista's fixture client with `work/` copied in as the shader pack; its log says `lit by the
+  pack's light card` (see "Mistwoods mist", Light, in WynnVista's `docs/WORLD_EFFECTS.md`).
+
 ## How it works
 
 - `patches/` holds unified diffs, which only the build reads. Their parser and applier are the

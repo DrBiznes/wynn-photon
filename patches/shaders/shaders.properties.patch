@@ -37,7 +37,17 @@
  
  iris.features.optional = CUSTOM_IMAGES ENTITY_TRANSLUCENT
  
-@@ -457,6 +469,20 @@
+@@ -316,6 +328,9 @@
+ # cloud shadow map
+ size.buffer.colortex8 = 512 512
+ 
++# Wynn-Photon: the light card for WynnVista (program/wynn_light_card.fsh)
++size.buffer.colortex21 = 32 16
++
+ # low-res clouds
+ #if CLOUDS_TEMPORAL_UPSCALING == 1
+ size.buffer.colortex9  = 1.0 1.0
+@@ -457,6 +472,20 @@
  #endif
  #endif
  
@@ -58,7 +68,7 @@
  # Photonics Gi
  
  #if defined PHOTONICS && defined PHOTONICS_ENABLED && !defined PHOTONICS_RESTIR_COMBINED_GI
-@@ -545,6 +571,92 @@
+@@ -545,6 +574,92 @@
  # Detect whether gamerule doDaylightCycle is enabled
  uniform.bool.daylight_cycle_enabled = worldTime > smooth(worldTime, 0.1, 0.1)
  
@@ -151,7 +161,7 @@
  # Detect whether world age has drastically changed since the last frame
  variable.float.world_age_delta = abs(world_age - smooth(world_age, 0.1, 0.1))
  uniform.bool.world_age_changed = world_age_delta > 1.0
-@@ -596,7 +708,11 @@
+@@ -596,7 +711,11 @@
  uniform.float.biome_pale_garden = 0.0
  #endif
  

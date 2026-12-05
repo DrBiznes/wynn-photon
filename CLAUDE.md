@@ -93,7 +93,11 @@ world, which `installMapWorld` builds from a copy of the user's Wynncraft Voxy c
   has one, so keep its meaning: blocks to the cloud, 0 for none and on terrain. Also for WynnVista, and outside
   Photon's own files altogether: the pass `program/wynn_scene_distance.fsh` (`composite90` in each dimension), which
   keeps the distance to the scene, anti-aliased over time, in `colortex20` (see "The scene distance for WynnVista"
-  in `docs/DEVELOPMENT.md`), switched by `WYNN_VISTA_EDGES`. Nothing else may write `colortex20`. A third exception: our own sun and moon
+  in `docs/DEVELOPMENT.md`), switched by `WYNN_VISTA_EDGES`. Nothing else may write `colortex20`. And the pass
+  `program/wynn_light_card.fsh` (`composite91`, overworld only), which writes what the pack's light makes of a white
+  surface, after exposure, tone mapping and grading, into `colortex21` (32 x 16) for WynnVista's mist (see "The light
+  card for WynnVista" there). It repeats `c19_color_grading`'s grading functions: keep the two the same. Nothing else
+  may write `colortex21`. A third exception: our own sun and moon
   (`draw_wynn_sun` and `draw_wynn_moon` in `include/sky/sky.glsl`), which `draw_sky` draws in place of Photon's round
   ones. They change the pictures only, not the light, and `VANILLA_SUN` and `VANILLA_MOON` replace them. The sun
   (`WYNN_SUN`) is Photon's sun with the vanilla sun's shape: a square, or with `WYNN_SUN_CUBE` a cube seen from one

@@ -1,0 +1,50 @@
+--- /dev/null
++++ b/shaders/program/wynn_light_card.vsh
+@@ -1,0 +1,47 @@
++/*
++--------------------------------------------------------------------------------
++
++  Wynn-Photon: program/wynn_light_card.vsh
++  What this pack's light makes of a white surface, for WynnVista
++  (see wynn_light_card.fsh)
++
++--------------------------------------------------------------------------------
++*/
++
++#include "/include/global.glsl"
++
++flat out vec3 light_color;
++flat out vec3 ambient_color;
++flat out float exposure;
++
++#if GRADE_WHITE_BALANCE != 6500
++flat out mat3 white_balance_matrix;
++#endif
++
++uniform sampler2D colortex4; // Sky map, lighting colors, sky SH
++uniform sampler2D colortex5; // Scene history, with the exposure
++
++#include "/include/post_processing/aces/utility.glsl"
++#include "/include/utility/color.glsl"
++
++void main() {
++    // As c1_blend_layers reads them
++    light_color = texelFetch(colortex4, ivec2(191, 0), 0).rgb;
++#if defined SH_SKYLIGHT
++    ambient_color = texelFetch(colortex4, ivec2(191, 11), 0).rgb;
++#else
++    ambient_color = texelFetch(colortex4, ivec2(191, 1), 0).rgb;
++#endif
++
++    // As c19_color_grading reads it
++    exposure = texelFetch(colortex5, ivec2(0), 0).a;
++
++#if GRADE_WHITE_BALANCE != 6500
++    // As c19_color_grading.vsh works it out
++    vec3 src_xyz = blackbody(float(GRADE_WHITE_BALANCE)) * rec2020_to_xyz;
++    vec3 dst_xyz = blackbody(6500.0) * rec2020_to_xyz;
++    white_balance_matrix = get_chromatic_adaptation_matrix(src_xyz, dst_xyz);
++#endif
++
++    gl_Position = vec4(gl_Vertex.xy * 2.0 - 1.0, 0.0, 1.0);
++}

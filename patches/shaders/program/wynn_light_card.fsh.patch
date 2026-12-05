@@ -1,0 +1,134 @@
+--- /dev/null
++++ b/shaders/program/wynn_light_card.fsh
+@@ -1,0 +1,131 @@
++/*
++--------------------------------------------------------------------------------
++
++  Wynn-Photon: program/wynn_light_card.fsh
++  What this pack's light makes of a white surface, for WynnVista
++
++  Not part of Photon. Nothing Photon draws reads or depends on this pass.
++
++  WynnVista draws its world effects over the finished image, after exposure,
++  tone mapping and grading. It cannot see the light this pack lit the scene
++  with, only the sky that came out of it, and a mist lit from the look of the
++  sky alone stays near white in a sunset that turns everything else gold.
++
++  This pass writes a small card of finished colours: what a white, matt
++  surface looks like in the final image under a given share of the sun's or
++  moon's light and a given share of the sky's. WynnVista lights its mist from
++  it and needs to know nothing of the exposure, the tone map or the grade.
++
++  colortex21 is 32 x 16. Across (x, texel centres 0 to 31): the direct light,
++  from none to twice what a surface facing the sun or moon unshadowed gets.
++  Up (y, texel centres 0 to 15): the sky's light, from none to twice what a
++  surface under the open sky gets. rgb: the colour as the final image has it
++  (display-encoded, as final.fsh writes it, without bloom, vignette,
++  sharpening or dithering). a: 1, so that a card that was never written reads
++  as absent.
++
++  WynnVista uses this buffer whenever the pack has one with this size and
++  format, so keep its meaning. No other program may write colortex21.
++
++  The grading below is c19_color_grading's, repeated here because that program
++  keeps it in its own file. If Photon changes it there, change it here.
++
++const int colortex21Format = RGBA16;
++const bool colortex21Clear = false;
++
++--------------------------------------------------------------------------------
++*/
++
++#include "/include/global.glsl"
++
++layout(location = 0) out vec4 card;
++
++/* RENDERTARGETS: 21 */
++
++flat in vec3 light_color;
++flat in vec3 ambient_color;
++flat in float exposure;
++
++#if GRADE_WHITE_BALANCE != 6500
++flat in mat3 white_balance_matrix;
++#endif
++
++#include "/include/post_processing/tonemap_operators.glsl"
++#include "/include/utility/color.glsl"
++
++const ivec2 card_res = ivec2(32, 16);
++const float card_range = 2.0; // the most of either light the card holds
++
++// c19_color_grading's gain(), grade_input() and grade_output()
++
++vec3 gain(vec3 x, float k) {
++    vec3 a = 0.5 * pow(2.0 * mix(x, 1.0 - x, step(0.5, x)), vec3(k));
++    return mix(a, 1.0 - a, step(0.5, x));
++}
++
++vec3 grade_input(vec3 rgb) {
++    float brightness = 0.83 * GRADE_BRIGHTNESS;
++    float contrast = 1.00 * GRADE_CONTRAST;
++    float saturation = 0.98 * GRADE_SATURATION;
++
++    rgb *= brightness;
++
++    const float log_midpoint = log2(0.18);
++    rgb = log2(rgb + eps);
++    rgb = contrast * (rgb - log_midpoint) + log_midpoint;
++    rgb = max0(exp2(rgb) - eps);
++
++    float lum = dot(rgb, luminance_weights);
++    rgb = max0(mix(vec3(lum), rgb, saturation));
++
++#if GRADE_WHITE_BALANCE != 6500
++    rgb = rgb * rec2020_to_xyz;
++    rgb = rgb * white_balance_matrix;
++    rgb = rgb * xyz_to_rec2020;
++#endif
++
++    return max0(rgb);
++}
++
++vec3 grade_output(vec3 rgb) {
++    rgb = sqrt(rgb);
++
++    const float orange_sat_boost = GRADE_ORANGE_SAT_BOOST;
++    const float teal_sat_boost = GRADE_TEAL_SAT_BOOST;
++    const float green_sat_boost = GRADE_GREEN_SAT_BOOST;
++    const float green_hue_shift = GRADE_GREEN_HUE_SHIFT / 360.0;
++
++    vec3 hsl = rgb_to_hsl(rgb);
++
++    float orange = isolate_hue(hsl, 30.0, 20.0);
++    hsl.y *= 1.0 + orange_sat_boost * orange;
++
++    float teal = isolate_hue(hsl, 210.0, 20.0);
++    hsl.y *= 1.0 + teal_sat_boost * teal;
++
++    float green = isolate_hue(hsl, 90.0, 44.0);
++    hsl.x += green_hue_shift * green;
++    hsl.y *= 1.0 + green_sat_boost * green;
++
++    rgb = hsl_to_rgb(hsl);
++
++    rgb = gain(rgb, 1.05);
++
++    return sqr(rgb);
++}
++
++void main() {
++    vec2 share = floor(gl_FragCoord.xy) / vec2(card_res - 1) * card_range;
++
++    // A white matt surface, as diffuse_lighting.glsl lights one
++    vec3 color = (share.x * light_color + share.y * ambient_color) * rcp_pi;
++
++    // What c19_color_grading and final.fsh make of it
++    color *= exposure;
++    color = grade_input(color);
++    color = tonemap(color);
++    color = clamp01(color * working_to_display_color);
++    color = grade_output(color);
++
++    card = vec4(display_eotf(color), 1.0);
++}
