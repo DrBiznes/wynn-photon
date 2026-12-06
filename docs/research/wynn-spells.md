@@ -1,7 +1,7 @@
-# Spell lights
+# Spell lights (experimental)
 
-Released in 0.11.0 (2026-12-03) with the 20 base spells; the ability-tree variants are still being captured on
-`experimental/spell-lights`. The sections below are the research log, oldest first.
+Released in 0.11.0 with the 20 base spells, off by default while experimental; the ability-tree variants
+are still being captured on `experimental/spell-lights`. The sections below are the research log, oldest first.
 
 Can Wynn-Photon make Wynncraft's spells glow and light up their surroundings? Yes, for spells drawn as models. This
 branch (`experimental/spell-lights`) does it for Mage's Meteor as a test. Researched against the Wynncraft server pack
@@ -65,7 +65,7 @@ cached on 2026-11-21 (`PRODUCTION_aeac8911…`), the newest one, which includes 
    where it gets faint. It works with and without
    Photonics, because it is added next to the player light in both paths. It casts no shadows.
 
-`WYNN_SPELL_LIGHT_I` ("Spell Strength" on the "Spells" page) scales both; 0 turns them off.
+`WYNN_SPELL_LIGHT_I` ("Spell Strength" on the "Spells (Experimental)" page) scales both; 0 turns them off.
 
 ## Tested
 

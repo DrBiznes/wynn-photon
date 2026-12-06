@@ -1,21 +1,32 @@
 --- a/shaders/shaders.properties
 +++ b/shaders/shaders.properties
-@@ -5,7 +5,7 @@
+@@ -5,7 +5,9 @@
  
  #--------------------------------------------------------------------------------------------------#
  
 -screen              = INFO <profile> <empty> <empty> [world] [lighting] [sky] [fog] [materials] [water] [post] <empty> <empty> <empty> [misc] [mods]
-+screen              = INFO <profile> <empty> <empty> [world] [lighting] [sky] [fog] [materials] [water] [post] [wynn_photon] <empty> <empty> [misc] [mods]
++# Wynn-Photon: one row on top for Wynn-Photon, its version and its settings,
++# as Euphoria Patches does for Complementary. Photon's own grid is unchanged
++screen              = INFO <profile> WYNN_PHOTON_INFO [wynn_photon] <empty> <empty> [world] [lighting] [sky] [fog] [materials] [water] [post] <empty> <empty> <empty> [misc] [mods]
  
  screen.world        = [weather] <empty> WAVING_PLANTS WAVING_LEAVES EDGE_HIGHLIGHT EDGE_HIGHLIGHT_SCALE SLANTED_RAIN RAIN_OPACITY MOON_PHASE_AFFECTS_BRIGHTNESS SEA_LEVEL DESERT_SANDSTORM END_GLOW
  screen.lighting     = [shadows] [ao] [light_sources] <empty> <empty> <empty> COLORED_LIGHTS [colored_lights] HANDHELD_LIGHTING HANDHELD_LIGHTING_INTENSITY AO_IN_SUNLIGHT SH_SKYLIGHT CLOUD_SHADOWS CLOUD_SHADOWS_INTENSITY SSS_SHEEN SSS_INTENSITY SHADING_STRENGTH
-@@ -17,6 +17,18 @@
+@@ -17,6 +19,27 @@
  screen.misc         = [box] [distance_view] <empty> [developer] WHITE_WORLD FANCY_NETHER_PORTAL CUSTOM_SKY CUSTOM_SKY_BRIGHTNESS ENCHANTMENT_GLINT_BRIGHTNESS TONEMAP_COMPARISON tonemap_left tonemap_right DITHERED_TRANSLUCENCY_FALLBACK
  screen.mods         = [distant_horizons] [photonics]
  screen.box          = BOX_MODE BOX_LINE_WIDTH BOX_COLOR_R BOX_COLOR_G BOX_COLOR_B BOX_EMISSION
-+# Wynn-Photon: settings page for the Wynncraft block changes
-+screen.wynn_spells  = WYNN_SPELLS WYNN_SPELL_LIGHTS WYNN_SPELL_LIGHT_I WYNN_SPELL_MAIN_ATTACKS WYNN_SPELL_RANGE WYNN_SPELL_MAX_LIGHTS <empty> <empty> WYNN_SPELL_MAGE WYNN_SPELL_WARRIOR WYNN_SPELL_ARCHER WYNN_SPELL_ASSASSIN WYNN_SPELL_SHAMAN
-+screen.wynn_photon  = WYNN_PHOTON_INFO <empty> WYNN_EMERALD_GLOW WYNN_EMERALD_GLOW_I WYNN_CHEST_GLOW WYNN_CHEST_GLOW_I WYNN_CANDLE_LIGHT_I WYNN_MAGMA_GLOW_I WYNN_ENCHANTING_GLOW_I WYNN_VANILLA_LIGHT_I WYNN_PHOTONICS_SKY_FILL_I WYNN_MIN_LIGHT_I WYNN_PLAYER_LIGHT_I [wynn_spells] WYNN_SUN WYNN_SUN_CUBE WYNN_SUN_SIZE WYNN_MOON WYNN_MOON_SIZE WYNN_MOON_BASE WYNN_VISTA_EDGES <empty> <empty> <empty> WYNN_METEORS WYNN_METEOR_RATE WYNN_METEOR_SHOWERS WYNN_FIREBALLS
++# Wynn-Photon: Wynn-Photon's settings, a tree of their own whose pages mirror
++# Photon's (Lighting, Sky, Materials as Blocks, Mod Options), plus Spells,
++# apart while they are experimental. Each page pairs a switch with its strength
++# on one row, as Photon's pages do
++screen.wynn_photon         = WYNN_PHOTON_INFO <empty> <empty> <empty> [wynn_lighting] [wynn_sky] [wynn_blocks] [wynn_mods] <empty> <empty> [wynn_spells]
++screen.wynn_lighting       = WYNN_MIN_LIGHT_I WYNN_PLAYER_LIGHT_I WYNN_VANILLA_LIGHT_I
++screen.wynn_sky            = [wynn_meteors] <empty> <empty> <empty> WYNN_SUN WYNN_SUN_SIZE WYNN_SUN_CUBE VANILLA_SUN <empty> <empty> WYNN_MOON WYNN_MOON_SIZE WYNN_MOON_BASE VANILLA_MOON
++screen.wynn_meteors        = WYNN_METEORS WYNN_METEOR_RATE WYNN_METEOR_SHOWERS WYNN_FIREBALLS
++screen.wynn_blocks         = WYNN_CANDLE_LIGHT_I WYNN_ENCHANTING_GLOW_I WYNN_MAGMA_GLOW_I <empty> <empty> <empty> WYNN_EMERALD_GLOW WYNN_EMERALD_GLOW_I WYNN_CHEST_GLOW WYNN_CHEST_GLOW_I
++screen.wynn_mods           = WYNN_PHOTONICS_SKY_FILL_I WYNN_VISTA_EDGES
++screen.wynn_spells         = WYNN_SPELLS WYNN_SPELL_LIGHT_I WYNN_SPELL_LIGHTS WYNN_SPELL_MAIN_ATTACKS WYNN_SPELL_RANGE WYNN_SPELL_MAX_LIGHTS <empty> <empty> [wynn_spell_classes]
++screen.wynn_spell_classes  = WYNN_SPELL_MAGE WYNN_SPELL_WARRIOR WYNN_SPELL_ARCHER WYNN_SPELL_ASSASSIN WYNN_SPELL_SHAMAN
 +# Wynn-Photon: the scene distance pass for WynnVista (program/wynn_scene_distance.fsh), in every dimension
 +program.world0/composite90.enabled  = WYNN_VISTA_EDGES
 +program.world-1/composite90.enabled = WYNN_VISTA_EDGES
@@ -28,7 +39,7 @@
  
  # World submenus
  screen.weather          = RANDOM_WEATHER_VARIATION BIOME_WEATHER_VARIATION WEATHER_TEMPERATURE_BIAS WEATHER_HUMIDITY_BIAS WEATHER_WIND_BIAS WEATHER_TEMPERATURE_VARIATION_SPEED WEATHER_HUMIDITY_VARIATION_SPEED WEATHER_WIND_VARIATION_SPEED
-@@ -121,7 +133,7 @@
+@@ -121,7 +144,7 @@
  screen.distance_view.columns     = 1
  
  # Sliders
@@ -37,7 +48,7 @@
  
  iris.features.optional = CUSTOM_IMAGES ENTITY_TRANSLUCENT
  
-@@ -316,6 +328,9 @@
+@@ -316,6 +339,9 @@
  # cloud shadow map
  size.buffer.colortex8 = 512 512
  
@@ -47,11 +58,13 @@
  # low-res clouds
  #if CLOUDS_TEMPORAL_UPSCALING == 1
  size.buffer.colortex9  = 1.0 1.0
-@@ -457,6 +472,20 @@
+@@ -457,6 +483,23 @@
  #endif
  #endif
  
-+# Wynn-Photon: spell light positions, summed by the entity
++# Wynn-Photon (experimental): the spell images, only while spells are on
++#ifdef WYNN_SPELLS
++# Wynn-Photon (experimental): spell light positions, summed by the entity
 +# programs and read by the fade pass: up to 32 slots of 8 texels
 +# (WYNN_SPELL_MAX_LIGHTS). Cleared every frame
 +image.wynn_spell_img = wynn_spell_sampler red_integer r32i int true false 256 1
@@ -64,11 +77,12 @@
 +# Wynn-Photon: the spell lights deferred shading draws, written
 +# by the fade pass every frame: a count, then up to 32 lights of 2 texels
 +image.wynn_spell_light_img = wynn_spell_light_sampler rgba rgba32f float false false 65 1
++#endif
 +
  # Photonics Gi
  
  #if defined PHOTONICS && defined PHOTONICS_ENABLED && !defined PHOTONICS_RESTIR_COMBINED_GI
-@@ -545,6 +574,92 @@
+@@ -545,6 +588,92 @@
  # Detect whether gamerule doDaylightCycle is enabled
  uniform.bool.daylight_cycle_enabled = worldTime > smooth(worldTime, 0.1, 0.1)
  
@@ -161,7 +175,7 @@
  # Detect whether world age has drastically changed since the last frame
  variable.float.world_age_delta = abs(world_age - smooth(world_age, 0.1, 0.1))
  uniform.bool.world_age_changed = world_age_delta > 1.0
-@@ -596,7 +711,11 @@
+@@ -596,7 +725,11 @@
  uniform.float.biome_pale_garden = 0.0
  #endif
  

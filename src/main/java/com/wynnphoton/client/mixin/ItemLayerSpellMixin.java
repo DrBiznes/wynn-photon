@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 
 /**
- * See {@link SpellTags}. Iris (and WynnIris) set the rendered item's ID at the head of {@code submit},
+ * Experimental: see {@link SpellTags}. Iris (and WynnIris) set the rendered item's ID at the head of {@code submit},
  * and Iris copies it into the item node when {@code submitItem} is called. Overriding it just before that call tags
  * only this layer; Iris resets the ID when {@code submit} returns.
  */
@@ -34,7 +34,9 @@ abstract class ItemLayerSpellMixin {
 	)
 	private void wynnPhoton$tagSpell(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay,
 			int outlineColor, CallbackInfo ci) {
-		SpellTags.debugLog(quads, poseStack.last().pose());
+		if (!SpellTags.isActive()) {
+			return; // Spells are off in the shader pack: no matching at all
+		}
 		int id = SpellTags.spellId(quads);
 		if (id != 0) {
 			SpellTags.setRenderedItem(id);

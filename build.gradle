@@ -28,6 +28,12 @@ sourceSets {
 		compileClasspath += sourceSets.main.compileClasspath
 		runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
 	}
+	// Dev only: the spell debug add-on (gradlew spellDebugJar), the spell survey's capture and logging tools, a mod of
+	// its own installed next to Wynn-Photon for playtests. Never part of the mod jar.
+	spelldebug {
+		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+		runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+	}
 }
 
 repositories {
@@ -341,6 +347,9 @@ loom {
 		wynn_photon_lighttest {
 			sourceSet sourceSets.lighttest
 		}
+		wynn_photon_spelldebug {
+			sourceSet sourceSets.spelldebug
+		}
 	}
 	runs {
 		dev {
@@ -455,10 +464,34 @@ processResources {
 	}
 }
 
+// The spell debug add-on: build/libs/wynn-photon-spelldebug-<version>.jar, for a playtest profile next to the
+// Wynn-Photon jar of the same version. See "Capture tooling" in docs/research/wynn-spells.md.
+tasks.named('processSpelldebugResources') {
+	def version = project.version
+	inputs.property 'version', version
+	filesMatching('fabric.mod.json') {
+		expand 'version': version
+	}
+}
+def spellDebugDevJar = tasks.register('spellDebugDevJar', Jar) {
+	from sourceSets.spelldebug.output
+	archiveBaseName = 'wynn-photon-spelldebug'
+	archiveClassifier = 'dev'
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.register('spellDebugJar', net.fabricmc.loom.task.RemapJarTask) {
+	group = 'wynn-photon'
+	description = 'Builds the spell debug add-on, a dev-only mod for playtests, never shipped.'
+	inputFile = spellDebugDevJar.flatMap { it.archiveFile }
+	archiveBaseName = 'wynn-photon-spelldebug'
+	addNestedDependencies = false
+}
+
 test {
 	useJUnitPlatform()
 	dependsOn downloadPhoton
 	systemProperty 'wynnphoton.photonZip', photonDir.file("${photon_pack_name}.zip").asFile.absolutePath
+	systemProperty 'wynnphoton.modVersion', project.mod_version
 }
 
 // The unified-diff parser and applier live in buildSrc (wynnphoton.gradle.patch), and Gradle doesn't run buildSrc's

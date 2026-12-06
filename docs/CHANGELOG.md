@@ -2,38 +2,40 @@
 
 Every version so far patches Photon v1.4.
 
-## 0.11.1
-
-**Added**
-- WynnVista: the mist of the Mistwoods is lit by the shader's own sun, moon and sky light, so it turns gold at sunset with the rest of the scene instead of staying white. Needs a WynnVista version with the Mistwoods mist.
-
 ## 0.11.0
 
 **Added**
-- Spell lights: Wynncraft's spells glow and light up the ground and walls around them, with or without Photonics. All five classes' base spells, reskins included, each in its own colour:
+- Spell lights (experimental, off by default): Wynncraft's spells glow and light up the ground and walls around them, with or without Photonics. Turn on "Spell Effects" on the "Spells (Experimental)" page. All five classes' base spells, reskins included, each in its own colour:
   - Mage and Dark Wizard: Meteor (its rock, beam, ring and sparks), Teleport, Ice Snake, Heal and the main attack beam. Orange and cyan for Mage, magenta for Dark Wizard.
   - Warrior and Knight: Bash, Uppercut and War Scream. Steel and orange for Warrior, white and silver for Knight.
   - Archer and Hunter: Arrow Storm, Arrow Bomb and Arrow Shield, and Hunter's Escape.
   - Assassin and Ninja: Multihit, the Smoke Bomb, and Ninja's Spin Attack.
   - Shaman and Skyseer: Totem (its ring lights the edge of the totem's area), Uproot, Aura (a ring of light that grows as its pellets fly out) and the main attack. Lime and green for Shaman, aqua and gold for Skyseer.
-  
+
   Plain blade swipes, Charge, Dash, Haul and Archer's Escape are left alone. Spells are recognised by their pictures, so they keep working when Wynncraft renames its textures. Ability-tree variants of the spells aren't covered yet. Needs the Wynn-Photon mod, which tells the shader which models are spells.
-- A "Spells" page under the Wynn-Photon page:
+- The "Spells (Experimental)" page under the Wynn-Photon page:
   - switch spell effects off, or only their lights (glow alone costs next to nothing);
   - set their strength;
-  - switch off main attack lights and each class's lights (they still glow);
+  - switch off main attack lights and, under "Class Lights", each class's lights (they still glow);
   - limit how far away spells give light ("Spell Light Range", 48 blocks) and how many shine at once ("Max Spell Lights", 16).
-  
+
   Lights fade out instead of vanishing with the spell. Spells further away fade out instead of blinking off.
+- WynnVista: the shader hands WynnVista its own light, so WynnVista's world effects, such as the Mistwoods mist, turn gold at sunset with the rest of the scene instead of staying white. Needs WynnVista 2.3.0. Without WynnVista it does nothing.
+
+**Changed**
+- The Wynn-Photon settings are tidied into pages of their own, as Euphoria Patches does for Complementary. The main shader menu gets one row on top: Wynn-Photon's version and "Configure Wynn-Photon >". Photon's own pages are back exactly as Photon has them. The Wynn-Photon page links Lighting (Minimum Light, Player Light, Light Blocks), Sky (the cubic sun and moon, Vanilla Sun and Vanilla Moon, and a Meteors page), Blocks (candles, enchanting tables, magma, emeralds, chests), Mod Options (Photonics Sky Fill, WynnVista Effect Edges) and Spells (Experimental). No setting is renamed, so everyone keeps theirs; only some labels are shorter where the page already says what they are about.
 
 **Performance**
+- Spells cost nothing while they are off: the mod doesn't look for spell models, and the shader leaves out the spell lights' pass and images.
 - Spell lights are made for crowds: 16 lights cover about 10 players casting at once, and each light only costs the pixels near it. Tested in a full end-game raid on the default settings with no lag.
 
 **For developers**
 - The spell table is a data file, `wynn_photon/spells.txt`: adding a spell needs no Java. Spells have their own item IDs, 10128-10191 (64 kinds, 34 used), one per look (glow rule and light colour, in `include/misc/wynn_spells.glsl`).
-- Spell debug build: a `wynn-photon-spell-debug` file in the config folder logs every cast, captures the display entities that follow (named from the action bar's cast message, with the ability tree's unlocked nodes from Wynntils), and writes each capture as a replayable datapack function, in `wynn-photon-spells/` in the game folder. A `wynn-photon-spell-candidates` file instead only lights the table's candidates (parts found in the server pack but not yet seen cast), without logging. Without either file, none of this runs.
+- The spell survey's capture and logging tools are a dev-only add-on, `wynn-photon-spelldebug` (`src/spelldebug`, `gradlew spellDebugJar`), installed next to Wynn-Photon for playtests; they are not in the mod. It logs every cast, captures the display entities that follow (named from the action bar's cast message, with the ability tree's unlocked nodes from Wynntils), writes each capture as a replayable datapack function, and turns on the spell table's candidates. A `wynn-photon-spell-candidates` file in the config folder turns on the candidates alone, to judge spells and frame rates as players will see them.
 - `tools/spell-survey/survey.py`: `report`, `frames`, `variants` and the ability-tree tracker `tree`. See "Survey tooling" and "Capture tooling" in `docs/research/wynn-spells.md`.
 - `testworld/spell_stress_test.txt` and the hidden option `WYNN_SPELL_STRESS_TEST` time the spell lights' worst case (see "The spell lights' cost" in `docs/DEVELOPMENT.md`).
+- The light card for WynnVista: `program/wynn_light_card.fsh` (`composite91` in the overworld) writes what the pack's light makes of a white surface into `colortex21`, 32 x 16 (see `docs/DEVELOPMENT.md`). Nothing Photon draws reads it, and it has no option.
+- `PatchedPackConsistencyTest` checks that every Wynn-Photon option is on a settings page and that the version badge matches `mod_version`.
 - Spell lights are part of Wynn-Photon, not WynnIris (decided 2026-12-01); `CLAUDE.md` and the scope docs have the exception.
 
 ## 0.10.3

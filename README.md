@@ -11,7 +11,7 @@ WynnPhoton patches the [Photon](https://modrinth.com/shader/photon-shader) shade
 - Fog, clouds and caves fit Wynncraft's sea level
 - Lighting fixes across the map, so caves and rooms aren't pitch black anymore
 - Wynncraft's custom blocks light up and shade like they look
-- Spells glow and light up their surroundings: every class's base spells, reskins included
+- Spells glow and light up their surroundings (experimental, off by default): every class's base spells, reskins included
 - Its own WynnPhoton page in the shader settings
 - Updates itself, just drop in the new jar and your shader settings carry over
 - Works with Photonics, WynnVista, WynnIris, Voxy and Distant Horizons

@@ -72,8 +72,8 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
 
 **A playtest session** goes like this:
 
-1. Install the debug build, create an empty file named `wynn-photon-spell-debug` in the instance's `config` folder,
-   and keep Wynntils on (it adds the class and the ability tree). Open the ability tree once per character, and again
+1. Install the spell debug add-on (`gradlew spellDebugJar`, `build/libs/wynn-photon-spelldebug-<version>.jar`) next to
+   the Wynn-Photon jar of the same version, and keep Wynntils on (it adds the class and the ability tree). Open the ability tree once per character, and again
    after changing it, so Wynntils has the current nodes. Stand somewhere quiet at night, away from mobs and NPCs
    (their display entities start captures too).
 2. For each class, cast its four spells, at least 5 seconds apart (a capture ends 3 seconds after the last change), as
@@ -81,8 +81,8 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
    ultimates first, then yellow, purple and blue; skip white nodes, which change no models.
 3. Send `wynn-photon-spells/` from the instance folder (the log and the replay datapack), with anything that looked
    odd. Then `survey.py report` drafts the table rows, and `survey.py tree` updates the tracker page.
-4. To judge the result, or the frame rate, switch the debug file for `wynn-photon-spell-candidates`: the debug build's
-   logging costs frames of its own, a lot of them in busy places.
+4. To judge the result, or the frame rate, remove the add-on and create an empty file named `wynn-photon-spell-candidates`
+   in the instance's `config` folder: the add-on's logging costs frames of its own, a lot of them in busy places.
 
 **The analysis** for each spell, in [research/wynn-spells.md](research/wynn-spells.md):
 
@@ -164,7 +164,7 @@ Changes to the prototype before more spells go in:
 Decided before the ability tree multiplies the spells. The target is 10 players casting at once (grinding parties,
 world events, raids), on the default settings.
 
-The options, on their own page, "Spells", linked from the Wynn-Photon page. All are compile-time
+The options, on their own page, "Spells (Experimental)", linked from the Wynn-Photon page. All are compile-time
 options, so whatever is off costs nothing:
 
 | Option | Default | What it does |
@@ -254,9 +254,10 @@ README and the mod's description change at the first release that ships spell li
 3. **Decide where it lives** (done, 2026-12-01): Wynn-Photon, nothing upstream. The rules are changed.
 4. **Implement the model spells** class by class, each checked in the dev client and then on live. Several casts at
    once and fading go in here.
-5. **First product release:** the base four spells of each class that make sense, with the "Spells" page (see
-   "Settings and cost"). **Released in 0.11.0** (2026-12-03): every part seen cast in the base-spell playtests is in
-   the spell table for everyone; the pack-survey parts never seen cast stay candidates.
+5. **First product release:** the base four spells of each class that make sense, with the "Spells (Experimental)"
+   page (see "Settings and cost"). **Released in 0.11.0**: every part seen cast in the base-spell playtests is in
+   the spell table for everyone; the pack-survey parts never seen cast stay candidates. Spells are off by default
+   while they are experimental, and the capture tools are a dev-only add-on, not in the mod.
 6. **Later: every spell.** Ability-tree nodes, archetypes, and new reskins as Wynncraft adds them. The capture
    tooling and the tracker page (`survey.py tree`) are ready for it (2026-12-02); the tracker shows which nodes are
    still to capture. Class by class, by node colour: red nodes and the archetype ultimates first, then yellow,

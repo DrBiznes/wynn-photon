@@ -1,6 +1,6 @@
-package com.wynnphoton.client.mixin;
+package com.wynnphoton.spelldebug.mixin;
 
-import com.wynnphoton.client.SpellDebug;
+import com.wynnphoton.spelldebug.SpellDebug;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Debug only: hands the action bar to the spell captures ({@link SpellDebug}), which name a capture
+ * Spell debug add-on only: hands the action bar to the spell captures ({@link SpellDebug}), which name a capture
  * after the "&lt;spell&gt; Cast!" Wynncraft shows there. Read from the packets, as the server sent them: further on,
  * Wynntils takes the cast message out of the action bar to show it in an overlay of its own. Both ways an action bar
  * arrives are hooked (an overlay system message, which Wynncraft uses, and the action bar packet), each after the

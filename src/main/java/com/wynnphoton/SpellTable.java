@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The spell table, {@link #RESOURCE}, which says which textures are Wynncraft spell models and which
+ * Experimental: the spell table, {@link #RESOURCE}, which says which textures are Wynncraft spell models and which
  * spell kind (shader item ID) each one gets. See the comment at the top of the file for the format. Loads no Minecraft
  * classes, so it is tested on its own; {@code client.SpellTags} applies it.
  */

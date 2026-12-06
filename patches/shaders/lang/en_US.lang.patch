@@ -1,17 +1,30 @@
 --- a/shaders/lang/en_US.lang
 +++ b/shaders/lang/en_US.lang
-@@ -72,6 +72,10 @@
+@@ -72,7 +72,22 @@
  screen.nether_color                    = Static Color
  
  screen.distance_view                   = Distance View
-+screen.wynn_photon                     = §aWynn-Photon
-+screen.wynn_photon.comment             = Wynn-Photon's settings for its Wynncraft block changes and its sun
-+screen.wynn_spells                     = §dSpells
-+screen.wynn_spells.comment             = Wynncraft spells glow and light up their surroundings, with switches for each class and for main attacks, and limits for crowded places
- 
+-
++screen.wynn_photon                     = §aConfigure Wynn-Photon >
++screen.wynn_photon.comment             = Settings that Wynn-Photon adds to Photon for Wynncraft: lighting, its sun, moon and meteors, Wynncraft's glowing blocks, mod options, and spells. Photon's own settings stay on the pages below
++screen.wynn_lighting                   = Lighting
++screen.wynn_lighting.comment           = Wynn-Photon's lighting: the least light anything gets, the player's own light, and the light from Wynncraft's invisible light blocks
++screen.wynn_sky                        = Sky
++screen.wynn_sky.comment                = Wynn-Photon's cubic sun and moon, and the meteors that fall at night
++screen.wynn_meteors                    = Meteors
++screen.wynn_meteors.comment            = Shooting stars, meteor showers and fireballs in the night sky
++screen.wynn_blocks                     = Blocks
++screen.wynn_blocks.comment             = How brightly Wynncraft's blocks glow and light their surroundings: candles, enchanting tables, magma, emeralds and chests. Each strength scales both the glow and the light, in Colored Lights and in Photonics
++screen.wynn_mods                       = Mod Options
++screen.wynn_mods.comment               = Settings that only do something with Photonics or WynnVista
++screen.wynn_spells                     = Spells §e(Experimental)
++screen.wynn_spells.comment             = §eExperimental, and off by default.§r Wynncraft spells glow and light up their surroundings, with limits for crowded places. While Spell Effects is off they cost nothing
++screen.wynn_spell_classes              = Class Lights
++screen.wynn_spell_classes.comment      = Switch off one class's spell lights, reskin included. Its spells still glow
  option.INFO                            = Photon Shaders
  value.INFO.0                           = §eby SixthSurge
-@@ -90,7 +94,8 @@
+ value.INFO.1                           = §aby SixthSurge
+@@ -90,7 +105,8 @@
  option.RAIN_OPACITY                    = Rain Opacity
  option.RAIN_OPACITY.comment            = Adjust the opacity of rain particles
  option.SEA_LEVEL                       = Sea Level
@@ -21,30 +34,30 @@
  option.SNOW_OPACITY                    = Snow Opacity
  option.SNOW_OPACITY.comment            = Adjust the opacity of snow particles
  option.EDGE_HIGHLIGHT                  = Edge Highlight
-@@ -819,4 +824,74 @@
+@@ -819,4 +835,74 @@
  option.PHOTONICS_RESTIR_COMBINED_GI       = Include Skylight GI
  option.PHOTONICS_RESTIR_COMBINED_GI.comment = Whether Gi should be ran through ReSTIR's denoiser instead of its usual path. \nResults in much sharper Gi, at the cost of performance.
  
 +# Wynn-Photon settings
  
 +option.WYNN_PHOTON_INFO                = Wynn-Photon
-+value.WYNN_PHOTON_INFO.0               = §aWynncraft block tweaks
-+option.WYNN_PHOTON_INFO.comment        = Wynn-Photon patches Photon for Wynncraft's resource pack. These settings tune its block changes and its sun. The strengths scale both the glow and the light the block casts, in Colored Lights and in Photonics
++value.WYNN_PHOTON_INFO.0               = §a0.11.0
++option.WYNN_PHOTON_INFO.comment        = Wynn-Photon patches Photon for Wynncraft: its blocks, lights, sky and spells. This is the version of the Wynn-Photon mod that built this pack
 +option.WYNN_EMERALD_GLOW               = Emerald Glow
 +option.WYNN_EMERALD_GLOW.comment       = Emerald blocks glow faintly green, and emerald ore glows in its green specks. Both cast a faint green light
-+option.WYNN_EMERALD_GLOW_I             = Emerald Glow Strength
++option.WYNN_EMERALD_GLOW_I               = Emerald Strength
 +option.WYNN_EMERALD_GLOW_I.comment     = Brightness of the emerald glow and its light
 +option.WYNN_CHEST_GLOW                 = Chest Glow
 +option.WYNN_CHEST_GLOW.comment         = Chests glow faintly, so they are easier to spot in dark caves. With Photonics they also cast a faint warm light. (Colored Lights can't see chests, because they are block entities)
-+option.WYNN_CHEST_GLOW_I               = Chest Glow Strength
++option.WYNN_CHEST_GLOW_I                 = Chest Strength
 +option.WYNN_CHEST_GLOW_I.comment       = Brightness of the chest glow and its light
-+option.WYNN_CANDLE_LIGHT_I             = Candle Light Strength
++option.WYNN_CANDLE_LIGHT_I               = Candles
 +option.WYNN_CANDLE_LIGHT_I.comment     = Brightness of Wynncraft's candle sconces and candelabras: their flames and their light. 0 turns them off
-+option.WYNN_MAGMA_GLOW_I               = Magma Glow Strength
++option.WYNN_MAGMA_GLOW_I                 = Magma
 +option.WYNN_MAGMA_GLOW_I.comment       = Brightness of the glowing cracks in magma and molten rock, and their light. 0 turns them off
-+option.WYNN_ENCHANTING_GLOW_I          = Enchanting Table Glow Strength
++option.WYNN_ENCHANTING_GLOW_I            = Enchanting Tables
 +option.WYNN_ENCHANTING_GLOW_I.comment  = Brightness of the enchanting table's pale blue light and its softly glowing blue inlay. Wynncraft places them next to item identifiers. 0 turns them off
-+option.WYNN_VANILLA_LIGHT_I             = Light Block Strength
++option.WYNN_VANILLA_LIGHT_I             = Light Blocks
 +option.WYNN_VANILLA_LIGHT_I.comment     = Lights blocks from the vanilla lightmap where Colored Lights and Photonics see no light source. Wynncraft lights many caves and rooms with invisible light blocks, which neither light system can see. It fades out on open, sky-lit ground during the day, as in vanilla, but stays in caves. 0 turns it off
 +option.WYNN_PHOTONICS_SKY_FILL_I        = Photonics Sky Fill
 +option.WYNN_PHOTONICS_SKY_FILL_I.comment = Only with Photonics. Photonics replaces Photon's sky light with its traced bounce light, which is very dim in shade, forests and under overhangs. This adds Photon's own sky light back where the traced light is weaker. 1.00 makes shade as bright as without Photonics. 0 turns it off
@@ -52,16 +65,16 @@
 +option.WYNN_MIN_LIGHT_I.comment         = The least light any surface gets, so nights, dense cities and caves never go fully black. It fades away where other light is brighter, so daylight and lit rooms don't change. Higher values show more detail in the dark but look flatter. 0 turns it off
 +option.WYNN_METEORS                      = Meteors
 +option.WYNN_METEORS.comment              = Shooting stars cross the night sky, as meteors have fallen on Gavel for two thousand years. Most are white, some blue, a few purple, and red and yellow ones are very rare. A few fall every night. Once in many nights a bigger one falls, which flares up or breaks into pieces. They cost nothing while none is falling
-+option.WYNN_METEOR_RATE                  = Meteor Rate
++option.WYNN_METEOR_RATE                  = Rate
 +option.WYNN_METEOR_RATE.comment          = How often shooting stars, bright meteors and fireballs fall. At 1.00 a shooting star falls about every 50 seconds on average, somewhere in the sky, a bright meteor about every twelve nights and a fireball about every fifty. Some nights are quiet and some are busy
-+option.WYNN_METEOR_SHOWERS               = Meteor Showers
++option.WYNN_METEOR_SHOWERS               = Showers
 +option.WYNN_METEOR_SHOWERS.comment       = On a very rare night the sky fills with shooting stars all night long, all falling away from one point. Needs Meteors
 +option.WYNN_FIREBALLS                    = Fireballs
 +option.WYNN_FIREBALLS.comment            = Very rarely a large, slow meteor crosses the sky behind its bow shock, trailing sparks and a long glowing wake. A few are giants, and sometimes a purple and a blue one fall side by side. Needs Meteors
 +option.WYNN_PLAYER_LIGHT_I               = Player Light
 +option.WYNN_PLAYER_LIGHT_I.comment       = The player lights their surroundings as if always holding a torch, like the light radius in Diablo. 1.00 is as bright as a torch; higher is brighter and reaches further. A torch or lantern you really hold counts towards it. It casts no shadows. 0 turns it off
-+option.WYNN_SPELLS                       = Spell Effects
-+option.WYNN_SPELLS.comment               = Wynncraft spells glow and light up their surroundings: every class's base spells, reskins included. Needs the Wynn-Photon mod, which tells the shader which models are spells. Off turns off everything on this page
++option.WYNN_SPELLS                       = Spell Effects §e(Experimental)
++option.WYNN_SPELLS.comment               = §eExperimental, off by default.§r Wynncraft spells glow and light up their surroundings: every class's base spells, reskins included. Needs the Wynn-Photon mod, which tells the shader which models are spells. Off turns off everything on this page, and then the mod stops looking for spells, so they cost nothing
 +option.WYNN_SPELL_LIGHTS                 = Spell Lights
 +option.WYNN_SPELL_LIGHTS.comment         = Spells light up the ground and walls around them. Off, they only glow, which costs next to nothing. The light casts no shadows
 +option.WYNN_SPELL_LIGHT_I                = Spell Strength
@@ -72,15 +85,15 @@
 +option.WYNN_SPELL_RANGE.comment          = Spells further away than this, in blocks, give no light; their lights fade out over the last 8 blocks. Lower is faster in crowds, at world events and in raids
 +option.WYNN_SPELL_MAX_LIGHTS             = Max Spell Lights
 +option.WYNN_SPELL_MAX_LIGHTS.comment     = How many spell lights can shine at once; more spells than that near you go unlit. Each light costs every pixel it reaches, so raise it only on a fast GPU. 16 is enough for about 10 players casting
-+option.WYNN_SPELL_MAGE                   = Mage Spell Lights
++option.WYNN_SPELL_MAGE                   = Mage
 +option.WYNN_SPELL_MAGE.comment           = Mage's and Dark Wizard's spells light their surroundings. Off, they still glow
-+option.WYNN_SPELL_WARRIOR                = Warrior Spell Lights
++option.WYNN_SPELL_WARRIOR                = Warrior
 +option.WYNN_SPELL_WARRIOR.comment        = Warrior's and Knight's spells light their surroundings. Off, they still glow
-+option.WYNN_SPELL_ARCHER                 = Archer Spell Lights
++option.WYNN_SPELL_ARCHER                 = Archer
 +option.WYNN_SPELL_ARCHER.comment         = Archer's and Hunter's spells light their surroundings. Off, they still glow
-+option.WYNN_SPELL_ASSASSIN               = Assassin Spell Lights
++option.WYNN_SPELL_ASSASSIN               = Assassin
 +option.WYNN_SPELL_ASSASSIN.comment       = Assassin's and Ninja's spells light their surroundings. Off, they still glow
-+option.WYNN_SPELL_SHAMAN                 = Shaman Spell Lights
++option.WYNN_SPELL_SHAMAN                 = Shaman
 +option.WYNN_SPELL_SHAMAN.comment         = Shaman's and Skyseer's spells light their surroundings. Off, they still glow
 +option.WYNN_SUN                          = Wynn-Photon Sun
 +option.WYNN_SUN.comment                  = Draws Wynn-Photon's own sun in place of Photon's round one: a glowing cube, or a flat square like the vanilla sun's with Cubic Sun off. It is lit like Photon's sun, a bright light in the sky. Only the picture changes: sunlight and shadows stay the same. Vanilla Sun, on the Sky page, replaces it when on
