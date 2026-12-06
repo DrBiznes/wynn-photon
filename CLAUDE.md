@@ -135,8 +135,12 @@ world, which `installMapWorld` builds from a copy of the user's Wynncraft Voxy c
   `enchanting_table` by name. To remove one of those lights, also add the block to the `"disabled"` override in
   `ph_lights.json`.
 - `docs/research/wynn-rp-blocks.md` holds the survey and the ranked build list.
-- Wynn-Photon's own shader options live in the Wynn-Photon section of `settings.glsl` and on the `screen.wynn_photon`
-  page in `shaders.properties`, named in `lang/en_US.lang`; strengths (`_I`) go in `sliders` too. Renaming or
+- Wynn-Photon's own shader options live in the Wynn-Photon section of `settings.glsl` and on the pages under
+  `screen.wynn_photon` in `shaders.properties` (Lighting, Sky with Meteors, Blocks, Mod Options, Spells), named in
+  `lang/en_US.lang`; strengths (`_I`) go in `sliders` too. Like Euphoria Patches for Complementary, Wynn-Photon adds
+  only one row to Photon's main screen (its version badge and its page link) and changes none of Photon's pages; put
+  a new option on the Wynn-Photon page that matches Photon's page for it. `PatchedPackConsistencyTest` fails if a
+  `WYNN_` option is on no page, or if the badge (`value.WYNN_PHOTON_INFO.0`) doesn't match `mod_version`. Renaming or
   removing an option (ours or Photon's) needs a rule in `src/main/resources/wynn_photon/settings_conversions.txt`
   so players keep their settings. A strength that
   scales a light also needs a `case` in `photonics/modifiers/light_modifier.glsl`, keyed by block ID.

@@ -459,6 +459,7 @@ test {
 	useJUnitPlatform()
 	dependsOn downloadPhoton
 	systemProperty 'wynnphoton.photonZip', photonDir.file("${photon_pack_name}.zip").asFile.absolutePath
+	systemProperty 'wynnphoton.modVersion', project.mod_version
 }
 
 // The unified-diff parser and applier live in buildSrc (wynnphoton.gradle.patch), and Gradle doesn't run buildSrc's

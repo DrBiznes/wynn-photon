@@ -15,11 +15,14 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.zip.CRC32;
@@ -37,6 +40,11 @@ import static com.wynnphoton.WynnPhotonPreLaunch.LOGGER;
  * ({@link SpellTable}) lists them. When an item layer is submitted, this looks at its quads' sprites, and if one is a
  * known spell texture it overrides the item ID Iris hands the shader ({@code currentRenderedItemId}) with the spell
  * kind's ID. The shader then makes the spell glow and lights the area around it.
+ *
+ * <p>Spells are experimental and off by default. The mod looks for spells only while the shader pack in use has
+ * "Spell Effects" ({@code WYNN_SPELLS}) on and "Spell Strength" ({@code WYNN_SPELL_LIGHT_I}) above 0, which
+ * {@link #tick} reads from Iris once a client tick. With spells off, an item layer costs one test of
+ * {@link #isActive}. Another pack, no pack and shaders off count as off.
  *
  * <p>Iris is reached by reflection, as everywhere else in the mod: without Iris this does nothing.
  */
@@ -68,8 +76,86 @@ public final class SpellTags {
 	private static final Object NOT_LOOKED_UP = new Object();
 	private static Object capturedState = NOT_LOOKED_UP;
 	private static MethodHandle setCurrentRenderedItem;
+	/** {@code Iris.getCurrentPack()}: the pack in use, or empty with shaders off. */
+	private static MethodHandle getCurrentPack;
+	/** The pack whose options {@link #active} was read from, so they are read again only when the pack changes. */
+	private static Object checkedPack;
+	/** Whether the pack in use has spells on. Client thread only. */
+	private static boolean active;
 
 	private SpellTags() {
+	}
+
+	/** Whether spell models are to be tagged: the shader pack in use has spells on. See {@link #tick}. */
+	public static boolean isActive() {
+		return active;
+	}
+
+	/**
+	 * Once a client tick: checks which shader pack Iris is running. Iris makes a new pack object whenever it loads
+	 * one, with R or after its settings change, so the options are read only then.
+	 */
+	public static void tick() {
+		if (capturedState == NOT_LOOKED_UP) {
+			lookUpIris();
+		}
+		if (capturedState == null) {
+			active = false;
+			return;
+		}
+		Object pack;
+		try {
+			pack = ((Optional<?>) getCurrentPack.invoke()).orElse(null);
+		} catch (Throwable e) {
+			LOGGER.warn("Could not ask Iris for the shader pack in use; spell models won't glow: {}", e.toString());
+			capturedState = null;
+			active = false;
+			return;
+		}
+		if (pack == checkedPack) {
+			return;
+		}
+		checkedPack = pack;
+		boolean was = active;
+		active = pack != null && spellsOn(pack);
+		if (active != was) {
+			LOGGER.info(active ? "Spells are on in the shader pack: tagging spell models"
+					: "Spells are off in the shader pack: not looking for spell models");
+		}
+	}
+
+	/** Whether {@code pack} (an Iris {@code ShaderPack}) has Spell Effects on and Spell Strength above 0. */
+	private static boolean spellsOn(Object pack) {
+		Object values;
+		Method getBoolean;
+		Method getString;
+		try {
+			Class<?> packClass = Class.forName("net.irisshaders.iris.shaderpack.ShaderPack");
+			Class<?> optionsClass = Class.forName("net.irisshaders.iris.shaderpack.option.ShaderPackOptions");
+			Class<?> valuesClass = Class.forName("net.irisshaders.iris.shaderpack.option.values.OptionValues");
+			Object options = packClass.getMethod("getShaderPackOptions").invoke(pack);
+			values = optionsClass.getMethod("getOptionValues").invoke(options);
+			getBoolean = valuesClass.getMethod("getBooleanValueOrDefault", String.class);
+			getString = valuesClass.getMethod("getStringValueOrDefault", String.class);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			LOGGER.warn("Could not read the shader pack's options; spell models won't glow: {}", e.toString());
+			return false;
+		}
+		try {
+			if (!(boolean) getBoolean.invoke(values, "WYNN_SPELLS")) {
+				return false;
+			}
+		} catch (InvocationTargetException e) {
+			return false; // Not a pack with spells: Iris knows no such option
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			LOGGER.warn("Could not read the shader pack's options; spell models won't glow: {}", e.toString());
+			return false;
+		}
+		try {
+			return Float.parseFloat((String) getString.invoke(values, "WYNN_SPELL_LIGHT_I")) > 0;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return true; // Spells are on; a strength that can't be read doesn't turn them off
+		}
 	}
 
 	/** The shader ID of the first spell texture among {@code quads}, or 0. */
@@ -203,6 +289,8 @@ public final class SpellTags {
 			Object instance = state.getField("INSTANCE").get(null);
 			setCurrentRenderedItem = MethodHandles.publicLookup()
 					.findVirtual(state, "setCurrentRenderedItem", MethodType.methodType(void.class, int.class));
+			getCurrentPack = MethodHandles.publicLookup().findStatic(Class.forName("net.irisshaders.iris.Iris"),
+					"getCurrentPack", MethodType.methodType(Optional.class));
 			capturedState = instance;
 		} catch (ClassNotFoundException e) {
 			// No Iris: no shader pack to tag spells for.

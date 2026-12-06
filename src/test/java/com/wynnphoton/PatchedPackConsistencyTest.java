@@ -232,6 +232,41 @@ class PatchedPackConsistencyTest {
 				problems.add(option + " is not a slider");
 			}
 		}
+		// And every Wynn-Photon option is on one of its pages, but for the screenshot and timing tests' hidden ones
+		Matcher defined = Pattern.compile("(?m)^\\s*(?://)?#define (WYNN_\\w+)").matcher(settings);
+		Set<String> hidden = Set.of("WYNN_METEOR_TEST", "WYNN_SPELL_STRESS_TEST");
+		while (defined.find()) {
+			String option = defined.group(1);
+			if (!hidden.contains(option) && !options.contains(option)) {
+				problems.add(option + " is on no Wynn-Photon page");
+			}
+		}
 		assertTrue(problems.isEmpty(), String.join(", ", problems));
+	}
+
+	/** The version badge on the settings pages shows the mod's version, without a suffix such as "-spells". */
+	@Test
+	void versionBadgeMatchesTheMod() throws IOException {
+		String lang = Files.readString(shaders.resolve("lang/en_US.lang"));
+		Matcher badge = Pattern.compile("(?m)^value\\.WYNN_PHOTON_INFO\\.0\\s*=\\s*(?:§.)?(\\S+)").matcher(lang);
+		assertTrue(badge.find(), "value.WYNN_PHOTON_INFO.0 in en_US.lang");
+		String version = System.getProperty("wynnphoton.modVersion").split("-")[0];
+		assertEquals(version, badge.group(1), "bump the version badge in lang/en_US.lang with mod_version");
+	}
+
+	/**
+	 * Spells are experimental, so off by default: the mod then doesn't look for them (client/SpellTags.java). The fade
+	 * pass and the spell images exist only while they are on.
+	 */
+	@Test
+	void spellsAreOffByDefault() throws IOException {
+		String settings = Files.readString(shaders.resolve("settings.glsl"));
+		String properties = Files.readString(shaders.resolve("shaders.properties"));
+		assertTrue(Pattern.compile("(?m)^//#define WYNN_SPELLS$").matcher(settings).find(), "WYNN_SPELLS is off");
+		Matcher images = Pattern.compile("(?ms)^#ifdef WYNN_SPELLS$(.*?)^#endif$").matcher(properties);
+		assertTrue(images.find(), "spell images inside #ifdef WYNN_SPELLS");
+		for (String image : List.of("wynn_spell_img", "wynn_spell_hist_img", "wynn_spell_light_img")) {
+			assertTrue(images.group(1).contains("image." + image + " "), image + " inside #ifdef WYNN_SPELLS");
+		}
 	}
 }
