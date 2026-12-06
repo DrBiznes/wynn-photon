@@ -2,7 +2,7 @@
 
 Every version so far patches Photon v1.4.
 
-## Unreleased (experimental, branch `experimental/spell-lights`)
+## 0.11.0
 
 **Added**
 - Spell lights (experimental): Mage's Meteor glows, only on its fire and cracks, and lights up the ground around it, orange for Mage and magenta for Dark Wizard, with or without Photonics. Spells are recognised by their pictures, so they keep working when Wynncraft renames its textures. The Wynn-Photon mod tells the shader which models are spells, so it needs the mod. "Spell Strength" on the Spells (Experimental) page sets the strength; 0 turns it off. See `docs/research/wynn-spells.md`.
@@ -11,8 +11,6 @@ Every version so far patches Photon v1.4.
 - A "Spells (Experimental)" page under the Wynn-Photon page: switch spell effects or only their lights off, set their strength, switch main attack lights and each class's lights off (they still glow, under "Class Lights"), and limit how far away spells give light (Spell Light Range, 48 blocks) and how many lights shine at once (Max Spell Lights, 16). Spells further away fade out instead of blinking off.
 - Spells are off by default while they are experimental: turn on "Spell Effects" on the Spells page. While it is off they cost nothing: the mod stops looking for spell models, and the shader leaves out the spell lights' pass and images.
 
-**Changed**
-- The Wynn-Photon settings are tidied into pages of their own, as Euphoria Patches does for Complementary. The main shader menu gets one row on top: Wynn-Photon's version and "Configure Wynn-Photon >". Photon's own pages are back exactly as Photon has them. The Wynn-Photon page links Lighting (Minimum Light, Player Light, Light Blocks), Sky (the cubic sun and moon, Vanilla Sun and Vanilla Moon, and a Meteors page), Blocks (candles, enchanting tables, magma, emeralds, chests), Mod Options (Photonics Sky Fill, WynnVista Effect Edges) and Spells (Experimental). No setting is renamed, so everyone keeps theirs; only some labels are shorter where the page already says what they are about.
 - Debug build only, for now: Mage's and Dark Wizard's Teleport, Ice Snake, Heal and main attack glow and light up the ground (cyan for Mage, magenta for Dark Wizard), and so do the Meteor's beam, ring and sparks. Teleport and the main attack have a dimmer light that fades out slowly, so they don't flicker.
 - Debug build only, for now: Warrior's and Knight's Bash, Uppercut and War Scream glow and light up the ground: a pale steel light for Warrior's slashes and a white one for Knight's, orange for Warrior's War Scream and silver for Knight's. They vanish within half a second, so their lights fade out slowly. Charge draws nothing to light, and the main attack, a sword swipe, is left alone.
 - Debug build only, for now: Archer's and Hunter's Arrow Storm, Arrow Bomb and Arrow Shield glow and light up the ground: green for Archer's Arrow Storm and indigo for Hunter's Arrow Storm and Arrow Shield, cream for Archer's Arrow Shield, an orange blast for Archer's Arrow Bomb and a cyan one for Hunter's. Hunter's Escape has a dim lavender light. Archer's Escape and the main attack, which draws no models, are left alone.
@@ -23,6 +21,7 @@ Every version so far patches Photon v1.4.
 - Debug build only: Assassin's and Ninja's Spin Attack no longer glow Mage orange and Dark Wizard magenta. The pack survey had guessed their texture was a Mage beam.
 
 **Changed**
+- The Wynn-Photon settings are tidied into pages of their own, as Euphoria Patches does for Complementary. The main shader menu gets one row on top: Wynn-Photon's version and "Configure Wynn-Photon >". Photon's own pages are back exactly as Photon has them. The Wynn-Photon page links Lighting (Minimum Light, Player Light, Light Blocks), Sky (the cubic sun and moon, Vanilla Sun and Vanilla Moon, and a Meteors page), Blocks (candles, enchanting tables, magma, emeralds, chests), Mod Options (Photonics Sky Fill, WynnVista Effect Edges) and Spells (Experimental). No setting is renamed, so everyone keeps theirs; only some labels are shorter where the page already says what they are about.
 - Spell lights cost less: the lights are merged once a frame instead of for every pixel, and a light no longer reaches every pixel on screen, only those near it.
 - Debug build only: Mage's main attack beam has a kind of its own, apart from Teleport, so it can be switched off with the other main attacks.
 
@@ -36,15 +35,26 @@ Every version so far patches Photon v1.4.
 - A `wynn-photon-spell-candidates` file in the config folder makes the spell table's candidates glow and light without the debug build's logging and captures, to judge spells and frame rates as players will see them.
 - `testworld/spell_stress_test.txt` and the hidden option `WYNN_SPELL_STRESS_TEST` time the spell lights' worst case, every slot lit around the camera (see "The spell lights' cost" in `docs/DEVELOPMENT.md`).
 
+## 0.10.3
+
+**Added**
+- Held liquid emerald emits green light (torch brightness). Works with and without Photonics. Set by "Emerald Glow Strength".
+
+**Changed**
+- Meteors are rarer.
+- Enchanting table light: brighter (just under torch level) and paler blue.
+
+**Fixed**
+- Meteors now fade in and out instead of disappearing abruptly.
+- Meteors no longer disappear mid-flight when the server clock lags.
+
 ## 0.10.2
 
 **Added**
 - Meteors in the night sky: shooting stars, bright meteors, rare fireballs and the odd night-long meteor shower. Everyone in a world sees the same ones. "Meteors", "Meteor Rate", "Meteor Showers" and "Fireballs" on the Wynn-Photon page set them.
-- A bottle of enchanting held in hand glows emerald green, as bright as a held torch, with or without Photonics. "Emerald Glow Strength" sets it too.
 
 **Changed**
 - Clouds default to 8× scale instead of 9×.
-- Enchanting tables cast a much stronger, paler blue light, a little under a torch's, lighting the floor around the item identifiers.
 
 **Fixed**
 - WynnVista: world effects no longer shimmer along block edges. Needs WynnVista 2.2.5. "WynnVista Effect Edges" on the Wynn-Photon page turns it off.

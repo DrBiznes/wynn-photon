@@ -72,7 +72,7 @@
  # Photonics Gi
  
  #if defined PHOTONICS && defined PHOTONICS_ENABLED && !defined PHOTONICS_RESTIR_COMBINED_GI
-@@ -545,6 +585,87 @@
+@@ -545,6 +585,92 @@
  # Detect whether gamerule doDaylightCycle is enabled
  uniform.bool.daylight_cycle_enabled = worldTime > smooth(worldTime, 0.1, 0.1)
  
@@ -83,16 +83,21 @@
 +# world time comes in ticks and stutters with lag. It runs on frameTimeCounter plus an offset, which is the difference
 +# between the two, eased over 20 seconds. The offset is eased as an angle (a day is one turn), so it doesn't mind
 +# either clock wrapping around. Lag barely moves it; after a real change of time it glides to the new value, and the
-+# meteors hide while it is more than 3 seconds off. Where time stands still, the clock is frameTimeCounter alone
++# meteors hide while it is more than 6 seconds off, when it runs visibly fast or slow. (Not sooner: a server that
++# ticks slowly keeps the clock a few seconds behind all night, and meteors that hid at 3 seconds vanished in mid
++# flight there.) Where time stands still, the clock is frameTimeCounter alone. Time counts as running while it differs
++# from its own average of the last seconds, which also holds where a server moves it in steps; Photon's
++# daylight_cycle_enabled flickers there. The two clocks are far apart, so the meteors also hide while wynn_time_runs
++# is near the 0.5 at which the clock changes over
 +variable.float.wynn_sync_angle = (worldTime / 20.0 - frameTimeCounter) * 0.0052359878
 +variable.float.wynn_sync_cos = smooth(cos(wynn_sync_angle), 20.0, 20.0)
 +variable.float.wynn_sync_sin = smooth(sin(wynn_sync_angle), 20.0, 20.0)
 +variable.float.wynn_sync_offset = atan2(wynn_sync_sin, wynn_sync_cos)
 +variable.float.wynn_sync_error = abs(atan2(sin(wynn_sync_angle - wynn_sync_offset), cos(wynn_sync_angle - wynn_sync_offset))) * 190.98593
-+variable.float.wynn_time_runs = smooth(if(daylight_cycle_enabled, 1.0, 0.0), 10.0, 10.0)
++variable.float.wynn_time_runs = smooth(if(abs(worldTime - smooth(worldTime, 2.0, 2.0)) > 3.0, 1.0, 0.0), 10.0, 10.0)
 +variable.float.wynn_meteor_time = if(wynn_time_runs > 0.5, 1200.0 * frac((frameTimeCounter + wynn_sync_offset * 190.98593) / 1200.0 + 2.0), 1200.0 * frac(frameTimeCounter / 1200.0))
 +variable.float.wynn_meteor_day = (worldDay % 512) * 1.0
-+uniform.vec4.wynn_meteor_clock = vec4(wynn_meteor_time, wynn_meteor_day, clamp((-sun_dir_y - 0.05) / 0.2, 0.0, 1.0) * (1.0 - rainStrength), if(wynn_time_runs > 0.5, 1.0 - clamp((wynn_sync_error - 3.0) / 3.0, 0.0, 1.0), 1.0))
++uniform.vec4.wynn_meteor_clock = vec4(wynn_meteor_time, wynn_meteor_day, clamp((-sun_dir_y - 0.05) / 0.2, 0.0, 1.0) * (1.0 - rainStrength), if(wynn_time_runs > 0.5, 1.0 - clamp((wynn_sync_error - 6.0) / 4.0, 0.0, 1.0), 1.0) * clamp(abs(wynn_time_runs - 0.5) * 8.0 - 1.0, 0.0, 1.0))
 +# Wynn-Photon: the meteors' dice. Time is cut into slots, and a slot holds a meteor if its roll (0 to 1) is under
 +# the chance. The rolls are made here, once a frame, so that the sky's pixels only work on a slot that holds one.
 +# Each is a hash of the slot's number and the world day; the slots are those of meteors.glsl (keep the periods and
@@ -160,7 +165,7 @@
  # Detect whether world age has drastically changed since the last frame
  variable.float.world_age_delta = abs(world_age - smooth(world_age, 0.1, 0.1))
  uniform.bool.world_age_changed = world_age_delta > 1.0
-@@ -596,7 +717,11 @@
+@@ -596,7 +722,11 @@
  uniform.float.biome_pale_garden = 0.0
  #endif
  
