@@ -126,10 +126,13 @@ world, which `installMapWorld` builds from a copy of the user's Wynncraft Voxy c
   `gbuffers_all_solid.vsh`, `gbuffers_all_translucent.vsh` and `include/vertex/utility.glsl`, and nothing else of
   them changes; test every such edit with WynnIris running on live. The lights fade out through
   `program/wynn_spell_fade.csh` (`deferred4_b` in each dimension) into `wynn_spell_hist_img`. Every spell light works
-  with and without Photonics. Playtests use the debug build (`config/wynn-photon-spell-debug`: captures and logs,
+  with and without Photonics. Playtests use the spell debug add-on, a dev-only mod of its own
+  (`src/spelldebug`, built with `gradlew spellDebugJar`, installed next to the Wynn-Photon jar; captures and logs,
   see "Capture tooling" in `docs/research/wynn-spells.md`, and `tools/spell-survey/survey.py`, whose `tree` command
   builds the ability-tree tracker page); judge looks and frame rates with `config/wynn-photon-spell-candidates`
   instead, which uses the `?` candidates without logging.
+  The capture and logging tools never go in the mod jar: keep them in `src/spelldebug`, and keep `src/main` to the
+  detection a player needs.
 - Every light change updates both the colored-light volume (`block.properties` + `light_colors.glsl`) and Photonics
   (`ph_lights.json`). Photonics' built-in defaults list `repeater`, `comparator`, `redstone_torch` and
   `enchanting_table` by name. To remove one of those lights, also add the block to the `"disabled"` override in

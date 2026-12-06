@@ -1,6 +1,11 @@
-package com.wynnphoton.client;
+package com.wynnphoton.spelldebug;
 
+import com.wynnphoton.SpellTable;
+import com.wynnphoton.client.SpellTags;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -36,10 +41,15 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
 import static com.wynnphoton.WynnPhotonPreLaunch.LOGGER;
 
 /**
- * Experimental, debug only (the {@code wynn-photon-spell-debug} file in the config folder, see {@link SpellTags}): the
+ * Experimental, debug only: the spell debug add-on ({@code wynn_photon_spelldebug}), a dev-only mod that is never
+ * shipped, built with {@code gradlew spellDebugJar} and installed next to Wynn-Photon. It is on whenever it is
+ * installed, and makes Wynn-Photon use the spell table's candidates too ({@link SpellTags#CANDIDATES}). The
  * spell survey's tooling. Everything goes to {@code wynn-photon-spells/spells-<time>.log} in the game folder, and to
  * the game log with a {@code [spell debug]} prefix.
  *
@@ -158,6 +168,45 @@ public final class SpellDebug {
 		}
 	}
 
+	private static final float TEXTURE_RANGE = 32;
+	private static final Set<Identifier> TEXTURES_SEEN = new HashSet<>();
+
+	/**
+	 * Logs the item layer's textures not seen before, and again in each capture, if the layer is within
+	 * {@link #TEXTURE_RANGE} blocks of the camera, so a spell's textures can be found by casting it and reading the log.
+	 */
+	public static void logTextures(List<BakedQuad> quads, Matrix4f pose) {
+		if (quads.isEmpty()) {
+			return;
+		}
+		// The model's centre: the pose's origin is the model's corner (item models are drawn from -0.5), which a
+		// display entity scaled up many times (Heal's circle, 160x) puts far from the model itself
+		Vector3f at = pose.transformPosition(0.5f, 0.5f, 0.5f, new Vector3f());
+		float distance = at.length();
+		if (distance > TEXTURE_RANGE) {
+			return; // Far away, or a GUI item (GUI poses are in screen pixels)
+		}
+		TextureAtlasSprite last = null;
+		for (int i = 0, n = quads.size(); i < n; i++) {
+			TextureAtlasSprite sprite = quads.get(i).sprite();
+			if (sprite == last) {
+				continue;
+			}
+			last = sprite;
+			SpriteContents contents = sprite.contents();
+			boolean first = TEXTURES_SEEN.add(contents.name());
+			boolean firstInCapture = seenInCapture(contents.name());
+			if (first || firstInCapture) {
+				SpellTable.Entry entry = SpellTags.entry(contents);
+				log(String.format(Locale.ROOT,
+						"texture %s %dx%d%s quads=%d at %.1f %.1f %.1f (distance %.1f) pixels=%08x spell=%s",
+						contents.name(), contents.width(), contents.height(), contents.isAnimated() ? " animated" : "",
+						n, at.x, at.y, at.z, distance, SpellTags.pixelHash(contents),
+						entry == null ? "-" : entry.id() + (entry.candidate() ? " (candidate) " : " ") + entry.name()));
+			}
+		}
+	}
+
 	public static boolean isCapturing() {
 		return capture != null;
 	}
@@ -217,9 +266,6 @@ public final class SpellDebug {
 
 	/** Called at the end of every client tick. */
 	public static void tick(Minecraft minecraft) {
-		if (!SpellTags.DEBUG) {
-			return;
-		}
 		tick++;
 		if (!wynntilsHooked && wynntilsTries < 20 && tick % 100 == 0) {
 			hookWynntils();
@@ -471,7 +517,7 @@ public final class SpellDebug {
 	 * by Wynntils.
 	 */
 	public static void onActionBar(net.minecraft.network.chat.Component message) {
-		if (!SpellTags.DEBUG || message == null) {
+		if (message == null) {
 			return;
 		}
 		Matcher matcher = CAST.matcher(message.getString());

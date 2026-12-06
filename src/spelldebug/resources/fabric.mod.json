@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"id": "wynn_photon_spelldebug",
+	"version": "${version}",
+	"name": "Wynn-Photon spell debug",
+	"description": "Dev only, never shipped: logs spell casts and their textures, captures them as replayable datapack functions, and turns on the spell table's candidates, for playtests. Build it with gradlew spellDebugJar.",
+	"environment": "client",
+	"mixins": [
+		"wynn_photon_spelldebug.mixins.json"
+	],
+	"depends": {
+		"wynn_photon": "${version}"
+	}
+}

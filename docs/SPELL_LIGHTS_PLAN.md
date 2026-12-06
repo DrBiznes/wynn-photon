@@ -72,8 +72,8 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
 
 **A playtest session** goes like this:
 
-1. Install the debug build, create an empty file named `wynn-photon-spell-debug` in the instance's `config` folder,
-   and keep Wynntils on (it adds the class and the ability tree). Open the ability tree once per character, and again
+1. Install the spell debug add-on (`gradlew spellDebugJar`, `build/libs/wynn-photon-spelldebug-<version>.jar`) next to
+   the Wynn-Photon jar of the same version, and keep Wynntils on (it adds the class and the ability tree). Open the ability tree once per character, and again
    after changing it, so Wynntils has the current nodes. Stand somewhere quiet at night, away from mobs and NPCs
    (their display entities start captures too).
 2. For each class, cast its four spells, at least 5 seconds apart (a capture ends 3 seconds after the last change), as
@@ -81,8 +81,8 @@ in [research/wynn-spells.md](research/wynn-spells.md)):
    ultimates first, then yellow, purple and blue; skip white nodes, which change no models.
 3. Send `wynn-photon-spells/` from the instance folder (the log and the replay datapack), with anything that looked
    odd. Then `survey.py report` drafts the table rows, and `survey.py tree` updates the tracker page.
-4. To judge the result, or the frame rate, switch the debug file for `wynn-photon-spell-candidates`: the debug build's
-   logging costs frames of its own, a lot of them in busy places.
+4. To judge the result, or the frame rate, remove the add-on and create an empty file named `wynn-photon-spell-candidates`
+   in the instance's `config` folder: the add-on's logging costs frames of its own, a lot of them in busy places.
 
 **The analysis** for each spell, in [research/wynn-spells.md](research/wynn-spells.md):
 

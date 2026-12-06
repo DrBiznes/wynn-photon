@@ -34,7 +34,6 @@ abstract class ItemLayerSpellMixin {
 	)
 	private void wynnPhoton$tagSpell(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay,
 			int outlineColor, CallbackInfo ci) {
-		SpellTags.debugLog(quads, poseStack.last().pose());
 		if (!SpellTags.isActive()) {
 			return; // Spells are off in the shader pack: no matching at all
 		}
