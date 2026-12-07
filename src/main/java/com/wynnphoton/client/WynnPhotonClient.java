@@ -19,8 +19,10 @@ public final class WynnPhotonClient implements ClientModInitializer {
 			try {
 				// Ready once the loading overlay is gone and a screen (or, for quick play, a world) is up.
 				// Don't test isRunning() here: this runs inside Minecraft's constructor, before the game
-				// loop sets it. The thread is a daemon, so it never keeps the game from closing.
-				while ((minecraft.screen == null && minecraft.level == null) || minecraft.getOverlay() != null) {
+				// loop sets it. The thread is a daemon, so it never keeps the game from closing. The screen and the
+				// overlay live in minecraft.gui, which the constructor may not have made yet.
+				while (minecraft.gui == null || (minecraft.gui.screen() == null && minecraft.level == null)
+						|| minecraft.gui.overlay() != null) {
 					Thread.sleep(250);
 				}
 			} catch (InterruptedException e) {
@@ -29,7 +31,7 @@ public final class WynnPhotonClient implements ClientModInitializer {
 			// execute() from another thread queues the task for the client thread.
 			Notices.connect(notice -> minecraft.execute(() -> {
 				try {
-					minecraft.getToastManager().addToast(new WynnPhotonToast(minecraft.font, notice));
+					minecraft.gui.toastManager().addToast(new WynnPhotonToast(minecraft.font, notice));
 					LOGGER.info("Showing toast: {}", notice.title());
 				} catch (RuntimeException e) {
 					LOGGER.warn("Could not show a Wynn-Photon toast: {}", e.toString());

@@ -4,9 +4,9 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.wynnphoton.SpellTable;
 import com.wynnphoton.client.mixin.SpriteContentsAccessor;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandle;
@@ -146,7 +146,7 @@ public final class SpellTags {
 	public static int spellId(List<BakedQuad> quads) {
 		TextureAtlasSprite last = null;
 		for (int i = 0, n = quads.size(); i < n; i++) {
-			TextureAtlasSprite sprite = quads.get(i).sprite();
+			TextureAtlasSprite sprite = quads.get(i).materialInfo().sprite();
 			if (sprite == last) {
 				continue; // Quads of one element share a sprite
 			}

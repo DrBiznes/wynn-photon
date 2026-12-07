@@ -7,7 +7,7 @@ import wynnphoton.gradle.MakePatchesTask
 import wynnphoton.gradle.PrepareDevClientTask
 
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
 version = project.mod_version
@@ -53,20 +53,25 @@ repositories {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Only in the dev client, never in the mod's dependencies: the Wynncraft shader stack.
-	modLocalRuntime "net.fabricmc.fabric-api:fabric-api:${project.dev_fabric_api_version}"
-	modLocalRuntime "maven.modrinth:sodium:${project.dev_sodium_version}"
-	modLocalRuntime "maven.modrinth:wynniris:${project.dev_wynniris_version}"
-	modLocalRuntime "maven.modrinth:photonics:${project.dev_photonics_version}"
-	modLocalRuntime "maven.modrinth:voxy:${project.dev_voxy_version}"
-	modLocalRuntime "maven.modrinth:modmenu:${project.dev_modmenu_version}"
+	localRuntime "net.fabricmc.fabric-api:fabric-api:${project.dev_fabric_api_version}"
+	localRuntime "maven.modrinth:modmenu:${project.dev_modmenu_version}"
+	// Temporary, for Minecraft 26.4: Sodium, WynnIris, Photonics and Voxy have no 26.4 build yet (Sodium and Voxy stop
+	// at 26.3, WynnIris and Photonics at 1.21.11), so the dev client runs without them, and so without shaders, until
+	// they publish one. Switch them back on (and their nested libraries below) with -PdevShaderStack once they do.
+	def devShaderStack = providers.gradleProperty('devShaderStack').isPresent()
+	if (devShaderStack) {
+		localRuntime "maven.modrinth:sodium:${project.dev_sodium_version}"
+		localRuntime "maven.modrinth:wynniris:${project.dev_wynniris_version}"
+		localRuntime "maven.modrinth:photonics:${project.dev_photonics_version}"
+		localRuntime "maven.modrinth:voxy:${project.dev_voxy_version}"
+	}
 
 	// The libraries WynnIris and Voxy nest in their jars (META-INF/jars). Fabric Loader doesn't load jars nested in
 	// classpath mods, so the dev client needs them listed. Versions match the nested jars.
-	[
+	if (devShaderStack) [
 		'org.anarres:jcpp:1.4.14',
 		'org.antlr:antlr4-runtime:4.13.1',
 		'io.github.douira:glsl-transformer:3.0.0-pre3',
@@ -93,13 +98,13 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+	it.options.release = 25
 	it.options.encoding = 'UTF-8'
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 // -----------------------------------------------------------------------------
@@ -473,18 +478,12 @@ tasks.named('processSpelldebugResources') {
 		expand 'version': version
 	}
 }
-def spellDebugDevJar = tasks.register('spellDebugDevJar', Jar) {
-	from sourceSets.spelldebug.output
-	archiveBaseName = 'wynn-photon-spelldebug'
-	archiveClassifier = 'dev'
-	destinationDirectory = layout.buildDirectory.dir('devlibs')
-}
-tasks.register('spellDebugJar', net.fabricmc.loom.task.RemapJarTask) {
+// Minecraft 26.x is not obfuscated, so nothing is remapped: the add-on's jar is a plain jar of its classes.
+tasks.register('spellDebugJar', Jar) {
 	group = 'wynn-photon'
 	description = 'Builds the spell debug add-on, a dev-only mod for playtests, never shipped.'
-	inputFile = spellDebugDevJar.flatMap { it.archiveFile }
+	from sourceSets.spelldebug.output
 	archiveBaseName = 'wynn-photon-spelldebug'
-	addNestedDependencies = false
 }
 
 test {

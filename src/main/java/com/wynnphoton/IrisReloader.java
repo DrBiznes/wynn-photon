@@ -1,8 +1,5 @@
 package com.wynnphoton;
 
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.MappingResolver;
-
 import java.lang.reflect.Method;
 import java.util.concurrent.Executor;
 
@@ -45,13 +42,12 @@ final class IrisReloader {
 		}
 	}
 
-	/** Minecraft.getInstance(), looked up through Fabric's mappings so it works in dev and in production. */
+	/**
+	 * Minecraft.getInstance(), by reflection so that nothing here loads Minecraft classes early. Minecraft 26.x is not
+	 * obfuscated, so the class and method go by their Mojang names in dev and in production alike.
+	 */
 	private static Executor minecraft() throws ReflectiveOperationException {
-		MappingResolver mappings = FabricLoader.getInstance().getMappingResolver();
-		String className = mappings.mapClassName("intermediary", "net.minecraft.class_310");
-		String getInstance = mappings.mapMethodName("intermediary", "net.minecraft.class_310", "method_1551",
-				"()Lnet/minecraft/class_310;");
-		Class<?> minecraft = Class.forName(className);
-		return (Executor) minecraft.getMethod(getInstance).invoke(null);
+		Class<?> minecraft = Class.forName("net.minecraft.client.Minecraft");
+		return (Executor) minecraft.getMethod("getInstance").invoke(null);
 	}
 }

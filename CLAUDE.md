@@ -1,6 +1,6 @@
 # Wynn-Photon
 
-Fabric 1.21.11 mod that patches the Photon v1.4 shader pack at launch, Euphoria Patcher style. The mod ships only
+Fabric mod for Minecraft 26.4 that patches the Photon v1.4 shader pack at launch, Euphoria Patcher style. The mod ships only
 unified diffs (`patches/`), never Photon itself. See README.md for the user-facing description.
 
 ## Layout
@@ -58,7 +58,7 @@ world, which `installMapWorld` builds from a copy of the user's Wynncraft Voxy c
 ## Rules and gotchas
 
 - Gradle runs on Java 25, because Loom 1.19 requires it (`gradle/gradle-daemon-jvm.properties`). The mod compiles
-  with `release = 21`.
+  with `release = 25`, as Minecraft 26.x requires.
 - In a sandboxed shell, Gradle can fail with "Unable to establish loopback connection". Run it with
   `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:/nonexistent-udsock`. Never put this in the project.
 - Patch files must keep LF line endings and trailing whitespace (`.gitattributes`, `.editorconfig`). A blank context

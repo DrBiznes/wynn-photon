@@ -5,7 +5,7 @@ How Wynn-Photon is built, tested and patched. The user-facing description is in 
 ## Making shader changes
 
 Building needs **Java 25** to run Gradle (Loom 1.19 requires it). Gradle downloads it automatically if needed
-(see `gradle/gradle-daemon-jvm.properties`). The mod itself targets Java 21.
+(see `gradle/gradle-daemon-jvm.properties`). The mod itself targets Java 25, as Minecraft 26.x does.
 
 ```
 .photon/        downloaded photon_v1.4.zip and its extracted copy (base/)   gitignored
@@ -33,9 +33,11 @@ Only text files can be patched for now. Adding new text files and deleting files
 
 ### The dev client
 
-`gradlew dev` starts Minecraft 1.21.11 with Sodium, WynnIris, Photonics, Voxy, Fabric API, Mod Menu and this mod, and
+`gradlew dev` starts Minecraft 26.4 with Sodium, WynnIris, Photonics, Voxy, Fabric API, Mod Menu and this mod, and
 opens the **Wynn-Photon Test** world: a creative superflat gallery of every block Wynn-Photon changes. Everything it
 uses lives in `run/` (gitignored), so it never touches your own Minecraft.
+Until Sodium, WynnIris, Photonics and Voxy publish 26.4 builds, it starts with Fabric API and Mod Menu only (no
+shaders); `-PdevShaderStack` adds the others back once they do (see `build.gradle`).
 
 - `work/` is linked into `run/shaderpacks` as `photon_v1.4 + WynnPhoton-dev` and is selected in Iris. Edit `work/`,
   then press `R` in game. On Windows the link is a directory junction, so no admin rights are needed.

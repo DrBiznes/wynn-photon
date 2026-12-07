@@ -35,14 +35,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # The Gradle daemon runs on Java 25 (gradle/gradle-daemon-jvm.properties); the mod targets Java 21.
-      - name: Set up JDKs
+      # The Gradle daemon runs on Java 25 (gradle/gradle-daemon-jvm.properties), and so does the mod.
+      - name: Set up JDK
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: |
-            21
-            25
+          java-version: 25
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -72,8 +70,8 @@ jobs:
 
           files: build/libs/!(*-@(dev|sources|javadoc)).jar
           loaders: fabric
-          game-versions: 1.21.11
-          java: 21
+          game-versions: 26.4-rc-1
+          java: 25
           dependencies: |
             iris(optional){curseforge:irisshaders}#(ignore:modrinth)
             wynniris(required){modrinth:wynniris}#(ignore:curseforge)

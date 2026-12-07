@@ -2,10 +2,10 @@ package com.wynnphoton.client;
 
 import com.wynnphoton.Notices;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -67,12 +67,12 @@ final class WynnPhotonToast implements Toast {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, Font font, long fullyVisibleFor) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 0, 0, width(), height());
+	public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long fullyVisibleFor) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, 0, 0, width(), height());
 		int color = notice.kind() == Notices.Kind.ERROR ? ERROR_TITLE_COLOR : TITLE_COLOR;
-		graphics.drawString(font, title, MARGIN, 7, color, false);
+		graphics.text(font, title, MARGIN, 7, color, false);
 		for (int i = 0; i < lines.size(); i++) {
-			graphics.drawString(font, lines.get(i), MARGIN, 18 + i * 12, 0xFFFFFFFF, false);
+			graphics.text(font, lines.get(i), MARGIN, 18 + i * 12, 0xFFFFFFFF, false);
 		}
 	}
 }

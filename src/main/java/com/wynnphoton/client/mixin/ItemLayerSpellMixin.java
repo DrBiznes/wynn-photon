@@ -3,16 +3,13 @@ package com.wynnphoton.client.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynnphoton.client.SpellTags;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.List;
 
 /**
  * Experimental: see {@link SpellTags}. Iris (and WynnIris) set the rendered item's ID at the head of {@code submit},
@@ -22,14 +19,13 @@ import java.util.List;
 @Mixin(ItemStackRenderState.LayerRenderState.class)
 abstract class ItemLayerSpellMixin {
 	@Shadow
-	@Final
-	private List<BakedQuad> quads;
+	private ItemQuads quads;
 
 	@Inject(
 			method = "submit",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitItem(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;III[ILjava/util/List;Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/client/renderer/item/ItemStackRenderState$FoilType;)V"
+					target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitItem(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;III[ILnet/minecraft/client/resources/model/geometry/ItemQuads;Lnet/minecraft/client/renderer/item/ItemStackRenderState$FoilType;)V"
 			)
 	)
 	private void wynnPhoton$tagSpell(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay,
@@ -37,7 +33,7 @@ abstract class ItemLayerSpellMixin {
 		if (!SpellTags.isActive()) {
 			return; // Spells are off in the shader pack: no matching at all
 		}
-		int id = SpellTags.spellId(quads);
+		int id = SpellTags.spellId(quads.all());
 		if (id != 0) {
 			SpellTags.setRenderedItem(id);
 		}

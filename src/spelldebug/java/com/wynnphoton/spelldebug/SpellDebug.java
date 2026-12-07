@@ -3,9 +3,10 @@ package com.wynnphoton.spelldebug;
 import com.wynnphoton.SpellTable;
 import com.wynnphoton.client.SpellTags;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.PositionAndRotation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -188,7 +189,7 @@ public final class SpellDebug {
 		}
 		TextureAtlasSprite last = null;
 		for (int i = 0, n = quads.size(); i < n; i++) {
-			TextureAtlasSprite sprite = quads.get(i).sprite();
+			TextureAtlasSprite sprite = quads.get(i).materialInfo().sprite();
 			if (sprite == last) {
 				continue;
 			}
@@ -347,10 +348,11 @@ public final class SpellDebug {
 		Tracked tracked = capture.entities.get(entity.getId());
 		CompoundTag data = save(entity);
 		InterpolationHandler interpolation = entity.getInterpolation();
-		boolean moving = interpolation != null && interpolation.hasActiveInterpolation();
-		Vec3 pos = moving ? interpolation.position() : entity.position();
-		float yRot = moving ? interpolation.yRot() : entity.getYRot();
-		float xRot = moving ? interpolation.xRot() : entity.getXRot();
+		PositionAndRotation target = interpolation != null ? interpolation.target() : null;
+		boolean moving = target != null;
+		Vec3 pos = moving ? target.position() : entity.position();
+		float yRot = moving ? target.yRot() : entity.getYRot();
+		float xRot = moving ? target.xRot() : entity.getXRot();
 		Vec3 rel = pos.subtract(capture.anchor);
 		String type = EntityType.getKey(entity.getType()).toString();
 

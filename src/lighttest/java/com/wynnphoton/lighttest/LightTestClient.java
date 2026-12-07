@@ -131,13 +131,15 @@ public final class LightTestClient implements ClientModInitializer {
 		int renderDistanceBefore = onClient(() -> mc.options.renderDistance().get());
 		onClient(() -> {
 			mc.options.pauseOnLostFocus = false;
-			mc.options.hideGui = true;
+			if (!mc.gui.hud.isHidden()) {
+				mc.gui.hud.toggle();
+			}
 			if (cases.renderDistance > 0) {
 				mc.options.renderDistance().set(cases.renderDistance);
 			}
-			if (mc.screen != null) {
-				log("Closing screen " + mc.screen.getClass().getName());
-				mc.setScreen(null);
+			if (mc.gui.screen() != null) {
+				log("Closing screen " + mc.gui.screen().getClass().getName());
+				mc.gui.setScreen(null);
 			}
 			return null;
 		});
@@ -194,7 +196,7 @@ public final class LightTestClient implements ClientModInitializer {
 							// wrong. Reloading the chunks once the new Iris pipeline exists (like F3+A) puts it back.
 							waitFrames(20, 2000);
 							onClient(() -> {
-								mc.levelRenderer.allChanged();
+								mc.levelExtractor.allChanged();
 								return null;
 							});
 							waitFrames(settleFrames, reloadMillis);
@@ -354,7 +356,7 @@ public final class LightTestClient implements ClientModInitializer {
 		CompletableFuture<Void> saved = new CompletableFuture<>();
 		mc.execute(() -> {
 			try {
-				Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> save(image, file, saved));
+				Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> save(image, file, saved));
 			} catch (Throwable t) {
 				saved.completeExceptionally(t);
 			}
